@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- [*] Italian language support.
+
 ## [2.3.0]
 
 ### Changed

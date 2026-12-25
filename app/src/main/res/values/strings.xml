@@ -140,7 +140,6 @@
 
     <string name="text_dialog_ok">OK</string>
     <string name="text_dialog_cancel">Cancel</string>
-    <string name="text_dialog_retry">Retry</string>
     <string name="text_dialog_dismiss">Dismiss</string>
 
     <!-- Bean Management Dialog -->
@@ -195,7 +194,6 @@
     <string name="button_apply_filters">Apply Filters</string>
     <string name="button_clear_start">Clear Start</string>
     <string name="button_clear_end">Clear End</string>
-    <string name="button_cancel">Cancel</string>
     <string name="button_delete_bean">Delete Bean</string>
     <string name="button_delete_shot">Delete Shot</string>
     <string name="button_skip">Skip</string>
@@ -371,7 +369,6 @@
     <string name="button_reset">Reset</string>
 
     <!-- Remaining UI strings -->
-    <string name="format_days_since_roast_filter">%1$d days since roast</string>
 
     <!-- Additional format strings for UI display -->
 
@@ -403,12 +400,10 @@
     <string name="validation_time_too_high">Time cannot exceed %1$d seconds</string>
     
     <!-- Validation messages -->
-    <string name="validation_invalid_number">Please enter a valid number</string>
     <string name="validation_coffee_in_too_low">Coffee in must be at least %1$dg</string>
     <string name="validation_coffee_in_too_high">Coffee in cannot exceed %1$dg</string>
 
     <!-- Text that appears multiple times -->
-    <string name="text_unknown_error">Unknown error occurred</string>
     <string name="text_inactive_bean">Inactive Bean</string>
     <string name="text_bean_name_exists">Bean name already exists</string>
 
@@ -507,7 +502,6 @@
     <string name="summary_basket_type_label">Basket type</string>
     <string name="bean_summary_roast_date_label">Roast date</string>
     <string name="bean_summary_freshness_label">Freshness</string>
-    <string name="bean_summary_notes_label">Notes</string>
     <string name="debug_section_database">Database operations</string>
     <string name="debug_section_onboarding">Onboarding testing</string>
     <string name="debug_button_new_user">New user</string>

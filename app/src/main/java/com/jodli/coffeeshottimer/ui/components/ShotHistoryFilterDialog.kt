@@ -167,7 +167,7 @@ fun ShotHistoryFilterDialog(
                                         Text(bean.name)
                                         Text(
                                             text = stringResource(
-                                                R.string.format_days_since_roast_filter,
+                                                R.string.format_days_since_roast,
                                                 bean.daysSinceRoast()
                                             ),
                                             style = MaterialTheme.typography.bodySmall,

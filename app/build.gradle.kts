@@ -35,7 +35,7 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         // Localization support
-        androidResources.localeFilters.addAll(listOf("en", "de"))
+        androidResources.localeFilters.addAll(listOf("en", "de", "it"))
     }
 
     // Signing configuration
@@ -137,6 +137,10 @@ android {
     // Room schema export configuration now via KSP
 
     // Test configuration
+    lint {
+        error += "StringFormatCount"
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

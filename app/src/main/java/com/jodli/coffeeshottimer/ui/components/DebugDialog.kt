@@ -319,7 +319,7 @@ fun DebugDialog(
             },
             dismissButton = {
                 TextButton(onClick = onHideConfirmation) {
-                    Text(stringResource(R.string.button_cancel))
+                    Text(stringResource(R.string.text_dialog_cancel))
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface,

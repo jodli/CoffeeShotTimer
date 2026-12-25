@@ -1,0 +1,674 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name_prod">Coffee Shot Timer</string>
+    <!-- App shortcuts -->
+    <string name="record_shot_short">Registra</string>
+    <string name="record_shot_long">Registra una nuova estrazione espresso</string>
+    <string name="view_history_short">Cronologia</string>
+    <string name="view_history_long">Visualizza cronologia estrazioni</string>
+
+    <string name="view_home">Home</string>
+    <string name="view_history">Cronologia</string>
+    <string name="view_beans">Caffè</string>
+    <string name="view_more">Altro</string>
+
+    <!-- Loading messages -->
+    <string name="loading_bean_details">Caricamento dettagli caffè…</string>
+    <string name="loading_beans">Caricamento caffè…</string>
+    <string name="loading_shot_details">Caricamento dettagli estrazione…</string>
+    <string name="loading_shot_history">Caricamento cronologia…</string>
+    <string name="loading_analysis">Caricamento analisi…</string>
+    <string name="loading_more_shots">Caricamento altre estrazioni…</string>
+    <string name="processing_database_operation">Operazione sul database in corso…</string>
+    <string name="loading_more">Caricamento…</string>
+
+    <!-- Screen titles -->
+    <string name="title_shot_details">Dettagli estrazione</string>
+    <string name="title_debug_tools">Strumenti di debug</string>
+    <string name="title_filter_shots">Filtra estrazioni</string>
+
+    <!-- UI Text -->
+    <string name="text_roast_date">Data di tostatura</string>
+    <string name="text_days_since_roast">Dalla tostatura</string>
+    <string name="text_bean_information">Informazioni caffè</string>
+    <string name="text_shot_context">Contesto estrazione</string>
+    <string name="text_add_bean">Aggiungi caffè</string>
+    <string name="text_select_bean">Seleziona caffè</string>
+    <string name="text_no_beans_available">Nessun caffè disponibile</string>
+    <string name="text_grinder_setting">Grado di macinatura</string>
+    <string name="text_bean_status">Stato del caffè</string>
+    <string name="text_select_roast_date">Seleziona data di tostatura</string>
+    <string name="text_active_long">Attivo – visibile nell\'elenco dei caffè</string>
+    <string name="text_inactive">Inattivo</string>
+    <string name="text_bean_name_already_exists_tip">Esiste già un caffè con questo nome\nSuggerimento: aggiungi la torrefazione o il grado di tostatura per renderlo unico</string>
+    <string name="text_search_beans_hint">Nessun risultato per questi filtri. Prova a modificarli.</string>
+    <string name="text_start_date">Data di inizio</string>
+    <string name="text_end_date">Data di fine</string>
+    <string name="text_add_first_bean">Aggiungi il tuo primo caffè per iniziare a registrare le estrazioni</string>
+    <string name="text_record_shots_analysis">Pronto a iniziare? Registra la tua prima estrazione e ti aiuterò a calibrare il caffè!</string>
+    <string name="text_database_cleared">Database svuotato con successo!</string>
+    <string name="text_database_filled">Database popolato con dati di prova!</string>
+    <string name="text_bean_name_required">Il nome del caffè è obbligatorio</string>
+    <string name="text_tap_to_start">Tocca per avviare</string>
+    <string name="text_fresh">Fresco</string>
+    <string name="freshness_resting">A riposo</string>
+    <string name="freshness_past">Oltre il picco</string>
+    <string name="label_bean_finished">Finito</string>
+    <string name="label_brewing">In uso</string>
+    <string name="format_roast_age_days">%1$d gg</string>
+    <string name="label_roast">Tostatura</string>
+    <string name="label_bean_details">Dettagli</string>
+    <string name="cd_roast_age">%1$d giorni dalla tostatura, %2$s</string>
+    <string name="text_record_successfully">Estrazione salvata! Rapporto: %1$s, Tempo: %2$s</string>
+
+    <!-- Bean Management -->
+    <string name="bean_select_button">Seleziona</string>
+    <string name="bean_shot_count">%d estr.</string>
+    <string name="bean_no_shots">Nessuna estrazione</string>
+
+    <!-- Bean Status Tooltips -->
+
+    <!-- Bean Status Short Labels (used by S1 status text badges) -->
+    <string name="bean_status_dialed_in_short">Calibrato</string>
+    <string name="bean_status_experimenting_short">In prova</string>
+    <string name="bean_status_needs_work_short">Da affinare</string>
+    <string name="bean_status_fresh_start_short">Nuovo</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_view_shot_history">Visualizza cronologia estrazioni per questo caffè</string>
+
+    <!-- Taste Feedback -->
+    <string name="text_how_did_it_taste">Com\'era il gusto?</string>
+    <string name="taste_sour">Acido</string>
+    <string name="taste_perfect">Perfetto</string>
+    <string name="taste_bitter">Amaro</string>
+    <string name="taste_weak">Leggero</string>
+    <string name="taste_strong">Intenso</string>
+    <string name="text_taste_feedback">Valutazione del gusto</string>
+    <string name="text_no_taste_recorded">Nessuno</string>
+    <string name="text_strength_modifier_optional">Intensità (facoltativa)</string>
+    <!-- Content descriptions for accessibility -->
+    <string name="cd_taste_selected">%1$s (selezionato)</string>
+    <string name="cd_taste_suggested">%1$s (suggerito)</string>
+    <string name="cd_taste_qualifier_selected">Intensità: %1$s, selezionato</string>
+    <string name="cd_taste_qualifier_not_selected">Intensità: %1$s, non selezionato</string>
+    <string name="text_extraction_time_sour_hint">Con un tempo di estrazione di %1$ds, l\'espresso potrebbe risultare acido (sottoestratto)</string>
+    <string name="text_extraction_time_perfect_hint">Con un tempo di estrazione di %1$ds, sei nella fascia ottimale</string>
+    <string name="text_extraction_time_bitter_hint">Con un tempo di estrazione di %1$ds, l\'espresso potrebbe risultare amaro (sovraestratto)</string>
+
+    <!-- Labels -->
+    <string name="label_ratio">Rapporto</string>
+    <string name="label_min_ratio">Rapporto min</string>
+    <string name="label_max_ratio">Rapporto max</string>
+    <string name="label_min_time">Tempo min</string>
+    <string name="label_max_time">Tempo max</string>
+    <string name="label_coffee_in">Dose</string>
+    <string name="label_coffee_out">Resa</string>
+    <string name="label_bean_name_required">Nome del caffè *</string>
+    <string name="label_roast_date_required">Data di tostatura *</string>
+    <string name="label_search_beans">Cerca caffè</string>
+    <string name="label_search">Cerca</string>
+    <string name="label_extraction_time">Tempo di estrazione</string>
+    <string name="label_avg_time">T. medio</string>
+    <string name="label_brew_ratio">Rapporto</string>
+    <string name="label_consistency">Costanza</string>
+    <string name="label_grinder_setting">Macinatura</string>
+    <string name="label_notes">Note</string>
+    <string name="label_time">Tempo</string>
+
+    <!-- Analysis and Statistics -->
+    <string name="text_no_analysis_data">Nessun dato di analisi disponibile</string>
+
+    <!-- Analytics Dashboard -->
+    <!-- Quality Score -->
+
+    <!-- Trends -->
+    <string name="analytics_trend_improving_format">In miglioramento · +%1$d</string>
+    <string name="analytics_trend_stable_text">Stabile - risultati costanti</string>
+    <string name="analytics_trend_declining_format">In calo · −%1$d</string>
+    <string name="analytics_trend_insufficient_data">Registra %1$d estrazioni per vedere i trend</string>
+
+    <!-- Extraction Quality -->
+    <string name="analytics_zone_too_fast">Veloce (&lt;25s)</string>
+    <string name="analytics_zone_optimal">Ottimale (25-30s)</string>
+    <string name="analytics_zone_too_slow">Lenta (&gt;30s)</string>
+
+    <!-- Brew Ratio -->
+
+    <!-- Common Analytics Labels -->
+
+    <!-- Content Descriptions for Analytics -->
+
+    <string name="text_dialog_ok">OK</string>
+    <string name="text_dialog_cancel">Annulla</string>
+    <string name="text_dialog_dismiss">Chiudi</string>
+
+    <!-- Bean Management Dialog -->
+    <string name="text_bean_management_delete">Elimina</string>
+
+    <!-- Filter Dialog -->
+    <string name="text_coffee_bean">Caffè</string>
+    <string name="text_all_beans">Tutti i caffè</string>
+    <string name="text_all">Tutti</string>
+    <string name="text_active">Attivi</string>
+    <string name="text_date_range">Intervallo di date</string>
+    <string name="text_brew_ratio_range">Intervallo rapporto</string>
+    <string name="text_extraction_time_range">Intervallo tempo di estrazione (secondi)</string>
+    <string name="text_quality_filters">Filtri qualità</string>
+    <string name="text_optimal_extraction_only">Solo tempi ottimali</string>
+    <string name="text_typical_ratio_only">Solo rapporti tipici</string>
+    <string name="text_optimal_time_range">25–30 secondi</string>
+    <string name="text_typical_ratio_range">Da 1:1.5 a 1:3.0</string>
+
+    <!-- Onboarding Guided Bean Creation -->
+    <string name="onboarding_progress_step_title">Passo %1$d di %2$d: %3$s</string>
+
+    <!-- Bean Education Content -->
+    <string name="bean_education_title">Perché tenere traccia dei tuoi caffè?</string>
+    <string name="bean_education_freshness_title">Il tempismo è tutto</string>
+    <string name="bean_education_freshness_description">Il caffè dà il meglio tra 4 e 21 giorni dalla tostatura. Segna la data di tostatura e ti aiuteremo a estrarlo al momento giusto.</string>
+    <string name="bean_education_history_title">Scopri i tuoi preferiti</string>
+    <string name="bean_education_history_description">Collegando ogni estrazione al suo caffè, capirai quali miscele e monorigini rendono meglio con la tua attrezzatura.</string>
+    <string name="bean_education_visual_title">Riconoscili a colpo d\'occhio</string>
+    <string name="bean_education_visual_description">Le foto ti aiutano a riconoscere subito i tuoi caffè preferiti e a ricordare quel sacchetto da ricomprare.</string>
+
+    <!-- Bean Creation Success -->
+    <string name="bean_creation_success_title">Ottimo! Il tuo primo caffè è pronto</string>
+    <string name="bean_creation_success_message">%1$s è ora nel tuo diario caffè. È il momento di fare la tua prima estrazione e vedere cosa sa dare!</string>
+    <string name="bean_creation_success_freshness_good">Tempismo perfetto – questi chicchi sono nella finestra ideale per un ottimo espresso!</string>
+    <string name="bean_creation_success_freshness_fresh">Questi chicchi sono freschissimi. Lasciali riposare 2-4 giorni e daranno il massimo in espresso.</string>
+    <string name="bean_creation_success_freshness_aging">Questi chicchi sono ben maturi e ancora ottimi per un buon espresso!</string>
+
+    <!-- Action Buttons -->
+    <string name="button_add_my_first_bean">Aggiungi il primo caffè</string>
+    <string name="button_skip_for_now">Salta per ora</string>
+    <string name="button_create_bean">Crea caffè</string>
+    <string name="button_continue_to_shot">Facciamo un espresso</string>
+    <string name="button_back">Indietro</string>
+    <string name="button_view_details">Dettagli</string>
+    <string name="button_apply">Applica</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_bean_creation_success">Animazione di conferma creazione caffè</string>
+    <string name="cd_shot_recorded_success">Estrazione salvata con successo</string>
+    <string name="button_clear_all">Azzera</string>
+    <string name="button_apply_filters">Applica filtri</string>
+    <string name="button_clear_start">Cancella inizio</string>
+    <string name="button_clear_end">Cancella fine</string>
+    <string name="button_delete_bean">Elimina caffè</string>
+    <string name="button_delete_shot">Elimina estrazione</string>
+    <string name="button_skip">Salta</string>
+    <string name="button_next">Avanti</string>
+    <string name="button_get_started">Inizia</string>
+
+    <!-- Debug Dialog -->
+    <string name="text_debug_description">Strumenti di debug per sviluppo e test. Disponibili solo nelle build di debug.</string>
+    <string name="button_fill_database">Popola database</string>
+    <string name="text_fill_database_description">Popola il database con caffè ed estrazioni realistici per test e screenshot</string>
+    <string name="button_clear_database">Svuota database</string>
+    <string name="text_clear_database_description">Rimuove tutti i dati dal database. Questa azione richiede conferma.</string>
+    <string name="dialog_clear_database_title">Svuotare il database?</string>
+    <string name="dialog_clear_database_message">Tutti i caffè, le estrazioni e i dati collegati verranno eliminati definitivamente dal database. Questa azione non può essere annullata.\n\nVuoi continuare?</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_edit_bean">Modifica caffè</string>
+    <string name="cd_update_bean">Aggiorna caffè</string>
+    <string name="cd_saving">Salvataggio…</string>
+    <string name="button_save">Salva</string>
+    <string name="cd_close">Chiudi</string>
+    <string name="cd_back">Indietro</string>
+    <string name="cd_close_debug_dialog">Chiudi finestra di debug</string>
+    <string name="cd_select_bean">Seleziona caffè</string>
+    <string name="cd_previous_shot">Estrazione precedente</string>
+    <string name="cd_next_shot">Estrazione successiva</string>
+    <string name="cd_delete_shot">Elimina estrazione</string>
+    <string name="text_filters">Filtri</string>
+    <string name="text_view_list">Elenco</string>
+    <string name="text_view_analysis">Analisi</string>
+    <string name="cd_no_shots">Nessuna estrazione trovata</string>
+    <string name="cd_no_shots_recorded">Nessuna estrazione – pronto per il caffè?</string>
+
+    <!-- Error Messages -->
+    <string name="error_bean_id_cannot_be_empty">L\'ID del caffè non può essere vuoto</string>
+    <string name="error_bean_not_found">Caffè non trovato</string>
+    <string name="error_bean_name_cannot_be_empty">Il nome del caffè non può essere vuoto</string>
+    <string name="error_grinder_setting_cannot_be_empty">Il grado di macinatura non può essere vuoto</string>
+    <string name="error_failed_to_delete_shot">Impossibile eliminare l\'estrazione</string>
+    <string name="error_failed_to_get_active_beans">Impossibile recuperare i caffè attivi</string>
+    <string name="error_failed_to_add_bean">Impossibile aggiungere il caffè</string>
+    <string name="error_failed_to_update_bean">Impossibile aggiornare il caffè</string>
+    <string name="error_failed_to_update_grinder_setting">Impossibile aggiornare il grado di macinatura</string>
+    <string name="error_failed_to_update_active_status">Impossibile aggiornare lo stato attivo</string>
+    <string name="error_failed_to_check_bean_name">Impossibile verificare il nome del caffè</string>
+    <string name="error_failed_to_get_bean">Impossibile recuperare il caffè</string>
+    <string name="error_failed_to_get_active_bean_count">Impossibile contare i caffè attivi</string>
+    <string name="error_failed_to_check_for_active_beans">Impossibile verificare i caffè attivi</string>
+    <string name="error_failed_to_load_shot_history">Impossibile caricare la cronologia: %1$s</string>
+    <string name="error_failed_to_load_analysis">Impossibile caricare l\'analisi: %1$s</string>
+    <string name="error_failed_to_load_more_shots">Impossibile caricare altre estrazioni: %1$s</string>
+    <string name="error_bean_validation_failed">Validazione del caffè non riuscita: %1$s</string>
+    <string name="error_loading_beans">Errore nel caricamento dei caffè</string>
+    <string name="error_loading_shots">Errore nel caricamento delle estrazioni</string>
+    <string name="error_loading_shot_details">Errore nel caricamento dei dettagli</string>
+    <string name="error_recording_error">Errore di registrazione</string>
+    <string name="error_operation_failed">Operazione non riuscita</string>
+    <string name="error_extraction_time_minimum">Il tempo di estrazione deve essere di almeno %1$d secondi</string>
+    <string name="error_unknown_error_occurred">Si è verificato un errore sconosciuto</string>
+    <string name="error_loading_data">Errore nel caricamento di %1$s</string>
+    <string name="error_saving_data">Errore nel salvataggio dei dati</string>
+    <string name="error_deleting_data">Errore nell\'eliminazione dei dati</string>
+
+    <!-- Shot Validation Errors -->
+    <string name="error_shot_validation_failed">Validazione dell\'estrazione non riuscita</string>
+    <string name="error_coffee_weight_in_invalid">Il peso della dose di caffè non è valido</string>
+    <string name="error_coffee_weight_out_invalid">Il peso del caffè estratto non è valido</string>
+
+    <!-- Photo Operation Errors -->
+    <string name="error_photo_save_failed">Impossibile salvare la foto</string>
+    <string name="error_photo_delete_failed">Impossibile eliminare la foto</string>
+    <string name="error_photo_not_found">Foto non trovata</string>
+    <string name="error_photo_compression_failed">Impossibile comprimere la foto</string>
+    <string name="error_photo_storage_full">Spazio di archiviazione esaurito – impossibile salvare la foto</string>
+    <string name="error_photo_invalid_uri">Foto selezionata non valida</string>
+    <string name="error_photo_file_access_error">Impossibile accedere al file della foto</string>
+    <string name="error_camera_unavailable">Fotocamera non disponibile</string>
+    <string name="error_camera_permission_denied">È necessario il permesso per la fotocamera per scattare foto</string>
+    <string name="error_storage_permission_denied">È necessario il permesso di archiviazione per accedere alle foto</string>
+    <string name="error_photo_capture_failed">Impossibile scattare la foto</string>
+    <string name="error_photo_selection_cancelled">Selezione foto annullata</string>
+
+    <!-- Photo UI Strings -->
+    <string name="text_bean_photo">Foto del caffè</string>
+    <string name="bean_form_roast_date_label">Data di tostatura (se nota)</string>
+    <string name="text_add_photo">Aggiungi foto</string>
+
+    <!-- Short photo button text -->
+    <string name="text_view_short">Vedi</string>
+    <string name="text_replace_short">Sostituisci</string>
+    <string name="text_delete_short">Elimina</string>
+    <string name="text_take_photo">Scatta foto</string>
+    <string name="text_choose_from_gallery">Scegli dalla galleria</string>
+    <string name="text_photo_options">Opzioni foto</string>
+    <string name="text_loading_photo">Caricamento foto…</string>
+    <string name="text_photo_saved">Foto salvata con successo</string>
+    <string name="text_photo_deleted">Foto eliminata con successo</string>
+    <string name="text_photo_replaced">Foto sostituita con successo</string>
+    <string name="text_photo_will_be_saved">La foto verrà salvata quando salverai il caffè</string>
+    <string name="text_retry">Riprova</string>
+    <string name="text_try_again">Riprova</string>
+    <string name="text_grant_permission">Concedi permesso</string>
+
+    <!-- Photo Confirmation Dialogs -->
+    <string name="dialog_delete_photo_title">Eliminare la foto?</string>
+    <string name="dialog_delete_photo_message">Sei sicuro di voler eliminare questa foto? Questa azione non può essere annullata.</string>
+
+    <!-- Photo Content Descriptions -->
+    <string name="cd_bean_photo">Foto del caffè</string>
+    <string name="cd_close_photo_viewer">Chiudi visualizzatore foto</string>
+    <string name="cd_bean_photo_thumbnail">Miniatura foto del caffè</string>
+    <string name="cd_dismiss_success">Chiudi messaggio di conferma</string>
+    <string name="cd_dismiss_error">Chiudi messaggio di errore</string>
+
+    <!-- Validation Messages -->
+    <string name="validation_valid_number">Inserisci un numero valido</string>
+    <string name="validation_empty_id">L\'ID non può essere vuoto</string>
+    <string name="validation_fill_required">Compila tutti i campi obbligatori</string>
+
+    <!-- Validation Error Messages -->
+    <string name="validation_bean_name_minimum_length">Il nome del caffè deve avere almeno %1$d caratteri</string>
+    <string name="validation_bean_name_maximum_length">Il nome del caffè non può superare %1$d caratteri</string>
+    <string name="validation_bean_name_invalid_characters">Il nome del caffè contiene caratteri non validi</string>
+    <string name="validation_roast_date_future">La data di tostatura non può essere nel futuro</string>
+    <string name="validation_roast_date_too_old">La data di tostatura non può risalire a più di 365 giorni fa</string>
+    <string name="validation_notes_maximum_length">Le note non possono superare %1$d caratteri</string>
+
+    <!-- Validation Tips and Warnings -->
+    <string name="validation_tip_descriptive_name">Suggerimento: usa un nome più descrittivo, come \'Etiopia Yirgacheffe\'</string>
+    <string name="validation_tip_basic_punctuation">Suggerimento: usa solo lettere, numeri, spazi e punteggiatura di base</string>
+    <string name="validation_tip_unique_name">Suggerimento: aggiungi la torrefazione o il grado di tostatura per renderlo unico</string>
+    <string name="validation_tip_roast_date_today">Suggerimento: usa la data di oggi se non conosci la data esatta di tostatura</string>
+    <string name="validation_note_old_beans">Nota: i chicchi tostati da più di 30 giorni potrebbero aver perso parte dell\'aroma</string>
+    <string name="validation_note_character_limit">Nota: ti stai avvicinando al limite di caratteri</string>
+
+    <!-- Brew Ratio Warnings -->
+    <string name="validation_warning_ratio_concentrated">Questo rapporto è piuttosto concentrato – potrebbe risultare molto intenso</string>
+    <string name="validation_warning_ratio_diluted">Questo rapporto è piuttosto diluito – potrebbe risultare leggero</string>
+    <string name="validation_warning_ratio_higher">Prova un rapporto leggermente più alto per un migliore equilibrio</string>
+    <string name="validation_warning_ratio_lower">Prova un rapporto leggermente più basso per maggiore intensità</string>
+
+    <!-- Placeholders -->
+    <string name="placeholder_grinder_setting">es. 15, Fine, Medio-fine</string>
+    <string name="placeholder_min_ratio">1.5</string>
+    <string name="placeholder_max_ratio">3.0</string>
+    <string name="placeholder_min_extraction_time">20</string>
+    <string name="placeholder_max_extraction_time">35</string>
+    <string name="placeholder_enter_bean_name">Inserisci il nome del caffè</string>
+    <string name="placeholder_enter_bean_name_search">Inserisci il nome del caffè…</string>
+    <string name="placeholder_select_roast_date">Seleziona data di tostatura</string>
+    <string name="placeholder_optional_bean_notes">Note facoltative su questo caffè</string>
+
+    <!-- Dialog Messages -->
+    <string name="dialog_shot_recorded_title">Estrazione salvata!</string>
+
+    <!-- Next Steps and Recommendations -->
+
+    <!-- Format Strings -->
+    <string name="format_days_since_roast">%1$d giorni dalla tostatura</string>
+    <string name="format_days">%1$d giorni</string>
+    <string name="format_weight_in_out">%1$dg → %2$dg</string>
+    <string name="format_shots_count">%1$d estrazioni</string>
+    <string name="format_delete_bean_confirmation">Sei sicuro di voler eliminare \"%1$s\"? Il caffè verrà disattivato e nascosto dagli elenchi attivi.</string>
+    <string name="format_delete_shot_confirmation">Sei sicuro di voler eliminare questa estrazione? Questa azione non può essere annullata.</string>
+
+    <!-- Special Characters and Symbols -->
+
+    <!-- Additional format strings -->
+    <string name="button_reset">Reimposta</string>
+
+    <!-- Remaining UI strings -->
+
+    <!-- Additional format strings for UI display -->
+
+    <!-- Format strings for statistics -->
+
+    <!-- Timer display suffixes -->
+    <string name="format_timer_seconds">%1$ds</string>
+
+    <!-- Weight and ratio format strings -->
+    <string name="format_weight_grams">%1$dg</string>
+
+    <!-- Content descriptions for weights display -->
+    <string name="cd_decrease_coffee_out">Riduci resa di 1 grammo</string>
+    <string name="cd_increase_coffee_out">Aumenta resa di 1 grammo</string>
+    <string name="cd_adjust_grinder">Regola macinatura</string>
+    <string name="cd_tap_to_edit_time">Modifica tempo</string>
+
+    <!-- RecordShotScreen strings -->
+    <string name="text_mode_timer">Timer</string>
+    <string name="text_mode_manual">Manuale</string>
+    <string name="button_save_shot">Salva estrazione</string>
+    <string name="dialog_adjust_grinder_setting">Regola macinatura</string>
+    <string name="button_apply_setting">Applica impostazione</string>
+    <string name="dialog_adjust_coffee_in">Regola dose</string>
+    <string name="text_enter_coffee_in_amount">Inserisci la quantità di caffè macinato (in grammi)</string>
+    <string name="dialog_adjust_extraction_time">Imposta tempo di estrazione</string>
+    <string name="text_enter_extraction_time">Inserisci il tempo di estrazione in secondi</string>
+    <string name="validation_time_too_low">Il tempo deve essere di almeno %1$d secondi</string>
+    <string name="validation_time_too_high">Il tempo non può superare %1$d secondi</string>
+
+    <!-- Validation messages -->
+    <string name="validation_coffee_in_too_low">La dose deve essere di almeno %1$dg</string>
+    <string name="validation_coffee_in_too_high">La dose non può superare %1$dg</string>
+
+    <!-- Text that appears multiple times -->
+    <string name="text_inactive_bean">Caffè inattivo</string>
+    <string name="text_bean_name_exists">Esiste già un caffè con questo nome</string>
+
+    <!-- Introduction Screen Content -->
+    <string name="intro_welcome_title">Benvenuto in\nCoffee Shot Timer</string>
+    <string name="intro_welcome_description">Padroneggia l\'espresso con un timer preciso e indicazioni chiare per ottenere estrazioni sempre costanti.</string>
+
+    <string name="intro_main_screens_title">Tutto ciò che ti serve</string>
+    <string name="intro_main_screens_description">Tre strumenti semplici che lavorano insieme per migliorare il tuo espresso:</string>
+
+    <string name="intro_record_shot_title">Registra le estrazioni</string>
+    <string name="intro_record_shot_description">Salva ogni dettaglio – tempi, pesi, macinatura e note</string>
+
+    <string name="intro_shot_history_title">Segui i progressi</string>
+    <string name="intro_shot_history_description">Osserva i tuoi risultati e scopri cosa rende perfette le tue migliori estrazioni</string>
+
+    <string name="intro_bean_management_title">Gestisci i tuoi caffè</string>
+    <string name="intro_bean_management_description">Tieni traccia dei tuoi caffè e delle finestre di freschezza ottimali</string>
+
+    <string name="intro_flexible_workflow_title">Il tuo ritmo, a modo tuo</string>
+    <string name="intro_flexible_workflow_description">Nessuna sequenza rigida. Inserisci i valori nell\'ordine che preferisci – dose, macinatura, tempo e resa si adattano al tuo metodo.</string>
+
+    <string name="intro_timer_usage_title">Timer intelligente</string>
+    <string name="intro_timer_usage_description">Feedback in tempo reale con fasce di estrazione colorate. Avvialo quando sei pronto – il timer segue il tuo flusso, non il contrario.</string>
+
+    <string name="intro_get_started_title">Prepariamo un espresso</string>
+    <string name="intro_get_started_description">Pronto per la tua prima estrazione? Ti aiutiamo a configurare la tua attrezzatura per ottenere un espresso migliore!</string>
+
+    <!-- Shot Recommendations -->
+
+    <!-- Grind Adjustment Recommendations -->
+
+    <!-- Shot Recorded Dialog - Grind Adjustment Feedback -->
+    <string name="feedback_shot_ran_fast">Estrazione troppo veloce – valuta di regolare la macinatura</string>
+    <string name="feedback_shot_ran_slow">Estrazione troppo lenta – valuta di regolare la macinatura</string>
+    <string name="feedback_sour_taste">Il gusto acido indica una sottoestrazione</string>
+    <string name="feedback_bitter_taste">Il gusto amaro indica una sovraestrazione</string>
+
+    <!-- Grinder Recommendation Card -->
+    <string name="text_suggested_grinder_setting">Suggerito: %1$s</string>
+
+    <!-- Badge and Display Values -->
+    <string name="display_grinder_setting_empty">--</string>
+
+    <!-- Equipment Setup Screen -->
+
+    <!-- Equipment Settings (non-onboarding) -->
+    <string name="title_equipment_settings">Impostazioni macinacaffè</string>
+    <string name="title_basket_settings">Impostazioni filtro</string>
+    <string name="label_equipment">Attrezzatura</string>
+    <string name="label_app">App</string>
+    <string name="format_grinder_summary">%1$d–%2$d · passo %3$s</string>
+    <string name="format_basket_summary">%1$d–%2$d g in · %3$d–%4$d g out</string>
+    <string name="text_grinder_scale_range">Scala del macinacaffè</string>
+    <string name="text_grinder_scale_description">Imposta il valore minimo e massimo della scala del tuo macinacaffè. Aiuta l\'app a darti suggerimenti precisi per la tua attrezzatura.</string>
+    <string name="label_grinder_minimum">Minimo</string>
+    <string name="label_grinder_maximum">Massimo</string>
+    <string name="placeholder_grinder_min">es. 1</string>
+    <string name="placeholder_grinder_max">es. 10</string>
+    <string name="text_step_size">Passo di regolazione</string>
+    <string name="text_step_size_description">Quanto sono precise le regolazioni del tuo macinacaffè? Determina l\'incremento tra uno scatto e l\'altro.</string>
+    <string name="label_custom_step_size">Passo personalizzato</string>
+    <string name="placeholder_step_size">es. 0.5</string>
+    <string name="text_step_size_info">Il tuo macinacaffè avrà %1$d scatti da %2$d a %4$d (incremento: %3$s)</string>
+    <string name="button_continue">Continua</string>
+
+    <!-- More / About -->
+    <string name="title_about">Informazioni</string>
+    <string name="text_about_app">Coffee Shot Timer aiuta gli home barista a ottenere espressi costanti con un timer preciso e controlli semplici, senza distrazioni.</string>
+    <string name="text_about_philosophy">Meno tentativi, più calma e precisione nel tuo espresso.</string>
+    <string name="text_version_format">Versione %1$s (build %2$d)</string>
+    <string name="text_links">Link</string>
+    <string name="link_github_repo">Repository GitHub</string>
+    <string name="link_github_repo_description">Visualizza il codice sorgente e i dettagli del progetto</string>
+    <string name="link_privacy_policy">Informativa sulla privacy</string>
+    <string name="link_privacy_policy_description">Scopri come proteggiamo i tuoi dati</string>
+    <string name="button_send_feedback">Invia feedback</string>
+    <string name="feedback_email_subject">Feedback su Coffee Shot Timer</string>
+    <string name="text_made_with_love">Creato con ☕ per la community dei home barista</string>
+
+    <!-- Equipment Setup Flow Steps -->
+    <string name="equipment_setup_step_welcome">Benvenuto</string>
+    <string name="equipment_setup_step_grinder">Macinacaffè</string>
+    <string name="equipment_setup_step_basket">Filtro</string>
+    <string name="equipment_setup_step_summary">Riepilogo</string>
+    <string name="intro_chart_caption">Una calibrazione sul grafico: da acido a perfetto in tre estrazioni.</string>
+    <string name="format_roasted_today">Tostato oggi</string>
+    <string name="format_roasted_yesterday">Tostato ieri</string>
+    <string name="format_roasted_days_ago">Tostato %1$d giorni fa</string>
+    <string name="bean_creation_success_freshness_new">Troppo fresco per giudicare – lascialo riposare qualche giorno.</string>
+    <string name="summary_scale_range_label">Scala</string>
+    <string name="summary_step_size_label">Passo</string>
+    <string name="summary_steps_label">Scatti</string>
+    <string name="summary_coffee_in_label">Dose</string>
+    <string name="summary_coffee_out_label">Resa</string>
+    <string name="summary_basket_type_label">Tipo di filtro</string>
+    <string name="bean_summary_roast_date_label">Data di tostatura</string>
+    <string name="bean_summary_freshness_label">Freschezza</string>
+    <string name="debug_section_database">Operazioni database</string>
+    <string name="debug_section_onboarding">Test onboarding</string>
+    <string name="debug_button_new_user">Nuovo utente</string>
+    <string name="debug_hint_new_user">Mostra l\'intero flusso di onboarding</string>
+    <string name="debug_button_user_no_beans">Utente senza caffè</string>
+    <string name="debug_hint_user_no_beans">Avvia creazione guidata caffè</string>
+    <string name="debug_button_equipment_setup">Configurazione attrezzatura</string>
+    <string name="debug_hint_equipment_setup">Forza la configurazione attrezzatura</string>
+
+    <!-- Equipment Setup Welcome Screen -->
+    <string name="equipment_setup_welcome_title">Configura la tua attrezzatura</string>
+    <string name="equipment_setup_welcome_description">Una rapida configurazione per adattare l\'app alla tua attrezzatura da espresso.</string>
+    <string name="equipment_setup_grinder_title">Impostazioni macinacaffè</string>
+    <string name="equipment_setup_grinder_description">Imposta la scala del tuo macinacaffè per tracciare le regolazioni con precisione.</string>
+    <string name="equipment_setup_basket_title">Configurazione filtro</string>
+    <string name="equipment_setup_basket_description">Imposta gli intervalli di peso in base alla capacità del tuo filtro.</string>
+    <string name="equipment_setup_benefits_title">Perché configurare l\'attrezzatura?</string>
+    <string name="equipment_setup_benefits_description">Ricevi suggerimenti e controlli personalizzati in base al tuo setup.</string>
+
+    <!-- Equipment Setup Grinder Step -->
+    <string name="equipment_setup_grinder_step_title">Configura il macinacaffè</string>
+    <string name="equipment_setup_grinder_step_description">Qual è l\'intervallo della scala di regolazione del tuo macinacaffè? Aiuta a salvare i valori con precisione.</string>
+
+    <!-- Equipment Setup Basket Step -->
+    <string name="equipment_setup_basket_step_title">Configura il filtro</string>
+    <string name="equipment_setup_basket_step_description">Imposta gli intervalli di peso per il filtro del tuo portafiltro, così le dosi restano entro parametri ottimali.</string>
+
+    <!-- Equipment Setup Summary -->
+    <string name="equipment_setup_summary_title">Tutto pronto!</string>
+    <string name="equipment_setup_summary_description">Controlla qui sotto la configurazione della tua attrezzatura. Potrai sempre modificarla in seguito.</string>
+    <string name="button_save_and_continue">Salva e continua</string>
+    <string name="error_saving_configuration">Errore di configurazione</string>
+    <string name="basket_type_single">Singolo</string>
+    <string name="basket_type_double">Doppio</string>
+    <string name="basket_type_custom">Personalizzato</string>
+
+    <!-- Basket Validation Suggestions -->
+    <string name="suggestion_basket_min_less_than_max">Il valore minimo deve essere inferiore al valore massimo.</string>
+    <string name="suggestion_basket_check_minimum_values">Controlla che i valori minimi non siano troppo bassi per il tuo filtro.</string>
+    <string name="suggestion_basket_check_maximum_values">Controlla che i valori massimi non siano troppo alti per il tuo filtro.</string>
+    <string name="suggestion_basket_increase_range">Prova ad ampliare l\'intervallo tra minimo e massimo.</string>
+    <string name="suggestion_basket_check_ratios">Regola gli intervalli per consentire rapporti tipici (da 1:1.5 a 1:3).</string>
+
+    <!-- Equipment Setup Validation and Errors -->
+    <string name="text_saving_configuration">Salvataggio configurazione…</string>
+    <string name="error_fix_validation_errors">Correggi gli errori di validazione prima di continuare</string>
+    <string name="error_failed_to_save_configuration">Impossibile salvare la configurazione. Riprova.</string>
+
+    <!-- Equipment Setup Validation Suggestions -->
+    <string name="suggestion_increase_max_or_decrease_min">Prova ad aumentare il valore massimo o a ridurre il valore minimo.</string>
+    <string name="suggestion_grinder_scales_start_at_zero_or_one">Le scale dei macinacaffè iniziano di solito da 0 o 1.</string>
+    <string name="suggestion_most_grinder_scales_dont_go_above_100">La maggior parte delle scale non supera 100.</string>
+    <string name="suggestion_range_of_at_least_3_steps">Un intervallo di almeno 3 scatti ti dà margine per regolare la macinatura.</string>
+    <string name="suggestion_smaller_range_is_easier">Un intervallo più contenuto è di solito più comodo da usare.</string>
+
+    <!-- Basket Configuration -->
+    <string name="text_basket_description">Imposta gli intervalli di peso in base alla dimensione del filtro</string>
+    <string name="text_basket_presets">Filtri comuni</string>
+    <string name="button_single_basket">Singolo</string>
+    <string name="button_double_basket">Doppio</string>
+    <string name="label_coffee_in_min">Dose min (g)</string>
+    <string name="label_coffee_in_max">Dose max (g)</string>
+    <string name="label_coffee_out_min">Resa min (g)</string>
+    <string name="label_coffee_out_max">Resa max (g)</string>
+    <string name="text_manual_basket_range">Intervallo manuale</string>
+    <string name="placeholder_coffee_in_min">es. 14</string>
+    <string name="placeholder_coffee_in_max">es. 22</string>
+    <string name="placeholder_coffee_out_min">es. 28</string>
+    <string name="placeholder_coffee_out_max">es. 55</string>
+    <string name="text_basket_validation_success_single">Intervalli di peso impostati per espresso singolo.</string>
+    <string name="text_basket_validation_success_double">Intervalli di peso impostati per espresso doppio.</string>
+
+    <!-- Grind Adjustment Errors -->
+    <string name="error_grinder_config_not_found">Configurazione macinacaffè non trovata. Configura prima il tuo macinacaffè.</string>
+    <string name="error_invalid_grind_setting">Formato macinatura non valido. Controlla la configurazione del macinacaffè.</string>
+    <string name="error_invalid_extraction_time">Tempo di estrazione non valido. Deve essere un numero positivo.</string>
+    <string name="error_calculation_failed">Impossibile calcolare la regolazione della macinatura. Riprova.</string>
+
+    <!-- Grind Adjustment UI Strings -->
+    <string name="grind_adjustment_summary_finer_single">Macina più fine di 1 scatto → %1$s</string>
+    <string name="grind_adjustment_summary_finer_multiple">Macina più fine di %1$d scatti → %2$s</string>
+    <string name="grind_adjustment_summary_coarser_single">Macina più grosso di 1 scatto → %1$s</string>
+    <string name="grind_adjustment_summary_coarser_multiple">Macina più grosso di %1$d scatti → %2$s</string>
+    <string name="grind_adjustment_summary_no_change">Mantieni impostazione attuale</string>
+
+    <!-- Grind Adjustment Card Strings -->
+
+    <!-- Content Descriptions for Accessibility -->
+
+    <!-- Next Shot Guidance Card Strings -->
+
+    <!-- Quality Score Breakdown -->
+    <string name="text_quality_score_breakdown">Dettaglio punteggio</string>
+    <string name="tier_excellent">Eccellente</string>
+    <string name="tier_good">Buono</string>
+    <string name="tier_needs_work">Da migliorare</string>
+    <string name="cd_quality_score">Punteggio qualità: %1$d su 100, %2$s</string>
+    <string name="cd_shot_chart">Grafico estrazioni: %1$d estrazioni, %2$d nella fascia ottimale</string>
+    <string name="format_grind_inline">Macinatura %1$s</string>
+    <string name="label_score">Punteggio</string>
+    <string name="label_avg_score">Media punti</string>
+    <string name="label_typical_ratio">Rapp. tipico</string>
+    <string name="format_label_in_window">In %1$d–%2$d s</string>
+    <string name="format_percent">%1$.0f%%</string>
+    <string name="label_recent_shots">Estrazioni recenti</string>
+    <string name="label_coaching">Consigli</string>
+    <string name="label_quality_trend">Andamento qualità</string>
+    <string name="label_grind_settings">Gradi di macinatura</string>
+    <string name="analytics_grinder_requires_bean">Filtra per un caffè per confrontare i gradi di macinatura.</string>
+    <string name="label_grind_setting_col">Grado</string>
+    <string name="label_shots">Estrazioni</string>
+    <string name="label_best">Migliore</string>
+    <string name="label_most_used">Più usato</string>
+    <string name="label_dial_in_path">Percorso di calibrazione</string>
+    <string name="label_next_shot">Prossima estrazione</string>
+    <string name="label_compared_to_usual">Rispetto al solito</string>
+    <string name="format_usual_time">di solito %1$ds</string>
+    <string name="format_usual_ratio">di solito %1$s</string>
+    <string name="format_shot_position">estrazione %1$d di %2$d</string>
+    <string name="format_ranking_with_bean">Posizione %1$d su %2$d con questo caffè</string>
+    <string name="cd_edit_taste">Modifica valutazione del gusto</string>
+    <string name="label_taste_feedback">Gusto</string>
+    <string name="label_precision">Precisione</string>
+
+    <!-- Improvement Actions -->
+
+    <!-- Comparison Context -->
+    <string name="text_personal_best">Record personale</string>
+
+    <!-- What Happened Card -->
+
+    <!-- Shot Interpretation -->
+    <string name="interpretation_perfect_taste">Gusto perfetto.</string>
+    <string name="interpretation_sour_taste">Gusto acido (sottoestrazione).</string>
+    <string name="interpretation_bitter_taste">Gusto amaro (sovraestrazione).</string>
+    <string name="interpretation_no_taste">Nessun gusto registrato.</string>
+    <string name="interpretation_too_fast">Estrazione troppo veloce di %1$ds.</string>
+    <string name="interpretation_too_slow">Estrazione troppo lenta di %1$ds.</string>
+    <string name="interpretation_optimal_time">Tempo nella fascia ottimale (%1$ds).</string>
+    <string name="interpretation_concentrated">Espresso molto concentrato (%1$s).</string>
+    <string name="interpretation_diluted">Espresso molto diluito (%1$s).</string>
+    <string name="interpretation_consistent">In linea con le tue estrazioni abituali.</string>
+
+    <!-- Coaching Insights - Recent Trends -->
+    <string name="coaching_recent_trend_perfect_with_bean">Ultime %1$d estrazioni con %2$s: %3$d perfette! 🎯</string>
+    <string name="coaching_recent_trend_perfect">Ultime %1$d estrazioni: %2$d perfette! 🎯</string>
+    <string name="coaching_recent_trend_consistent_with_bean">Ottima costanza con %1$s - %2$d perfette, %3$d buone!</string>
+    <string name="coaching_recent_trend_consistent">Ottima costanza - %1$d perfette, %2$d buone!</string>
+    <string name="coaching_recent_trend_progress_with_bean">Stai migliorando con %1$s - continua così!</string>
+    <string name="coaching_recent_trend_progress">Stai migliorando - continua così!</string>
+    <string name="coaching_recent_trend_exploring_with_bean">Stai ancora provando %1$s - ogni estrazione insegna qualcosa.</string>
+    <string name="coaching_recent_trend_exploring">Stai ancora provando - ogni estrazione insegna qualcosa.</string>
+
+    <!-- Coaching Insights - Dial-In Status -->
+    <string name="coaching_dial_in_achieved">%1$s calibrato in %2$d estrazioni!</string>
+    <string name="coaching_dial_in_exploring">Stai provando %1$s - %2$d estrazioni finora</string>
+
+    <!-- Coaching Insights Card -->
+    <string name="coaching_insights_title_with_bean">Consigli · %1$s</string>
+    <string name="coaching_insights_section_recent">Andamento recente</string>
+    <string name="coaching_insights_section_progress">Progressi</string>
+
+    <!-- Achievement Badges -->
+    <string name="achievement_first_perfect">Prima estrazione perfetta con %1$s!</string>
+    <string name="achievement_dialed_in">%1$s calibrato</string>
+    <string name="achievement_consistency_streak">%1$d di fila con %2$s</string>
+
+    <!-- Bean Management - Last Used Date Formatting -->
+    <string name="bean_last_used_today">Usato oggi</string>
+    <string name="bean_last_used_yesterday">Usato ieri</string>
+    <string name="bean_last_used_days">Usato %d giorni fa</string>
+    <string name="bean_last_used_never">Mai usato</string>
+</resources>

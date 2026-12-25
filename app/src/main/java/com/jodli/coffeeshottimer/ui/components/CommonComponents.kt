@@ -312,7 +312,7 @@ fun ErrorState(
             Spacer(modifier = Modifier.height(spacing.medium))
 
             CoffeePrimaryButton(
-                text = stringResource(R.string.text_dialog_retry),
+                text = stringResource(R.string.text_retry),
                 onClick = onRetry,
                 modifier = Modifier.widthIn(max = spacing.buttonMaxWidth / 2),
                 fillMaxWidth = false
@@ -377,7 +377,7 @@ fun ErrorCard(
                         if (onRetry != null) {
                             TextButton(onClick = onRetry) {
                                 Text(
-                                    text = stringResource(R.string.text_dialog_retry),
+                                    text = stringResource(R.string.text_retry),
                                     color = MaterialTheme.colorScheme.error,
                                     fontWeight = FontWeight.Medium
                                 )

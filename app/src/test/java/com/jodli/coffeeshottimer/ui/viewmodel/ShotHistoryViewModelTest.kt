@@ -72,7 +72,7 @@ class ShotHistoryViewModelTest {
 
         // Setup string resource provider mocks
         every {
-            stringResourceProvider.getString(com.jodli.coffeeshottimer.R.string.text_unknown_error)
+            stringResourceProvider.getString(com.jodli.coffeeshottimer.R.string.error_unknown_error_occurred)
         } returns "Unknown error occurred"
         every {
             stringResourceProvider.getString(com.jodli.coffeeshottimer.R.string.error_failed_to_load_analysis, any())
