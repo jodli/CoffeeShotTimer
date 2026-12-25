@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.jodli.coffeeshottimer.R
 import com.jodli.coffeeshottimer.data.model.GrinderConfiguration
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.theme.LocalSpacing
 
 /**
@@ -33,7 +34,7 @@ fun StepSizeSelector(
 ) {
     val spacing = LocalSpacing.current
 
-    val currentStepSize = stepSize.toDoubleOrNull()
+    val currentStepSize = DecimalUtils.parseDouble(stepSize)
 
     Column(modifier = modifier) {
         SectionLabel(text = stringResource(R.string.text_step_size))
@@ -68,8 +69,11 @@ fun StepSizeSelector(
         // Show validation info if range is provided
         if (scaleMin != null && scaleMax != null && currentStepSize != null) {
             if (currentStepSize > 0) {
-                val rangeSize = scaleMax - scaleMin
-                val numberOfSteps = (rangeSize / currentStepSize).toInt()
+                val numberOfSteps = DecimalUtils.countStepIntervals(
+                    scaleMin.toDouble(),
+                    scaleMax.toDouble(),
+                    currentStepSize
+                )
 
                 Spacer(modifier = Modifier.height(spacing.small))
 

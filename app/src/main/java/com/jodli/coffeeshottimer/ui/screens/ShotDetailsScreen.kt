@@ -52,6 +52,7 @@ import com.jodli.coffeeshottimer.domain.model.GrindAdjustmentRecommendation
 import com.jodli.coffeeshottimer.domain.usecase.QualityTier
 import com.jodli.coffeeshottimer.domain.usecase.ShotAnalysis
 import com.jodli.coffeeshottimer.domain.usecase.ShotDetails
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.components.ChartShot
 import com.jodli.coffeeshottimer.ui.components.DataCell
 import com.jodli.coffeeshottimer.ui.components.ErrorState
@@ -76,6 +77,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val DIAL_IN_PATH_SHOT_LIMIT = 8
+private const val ERROR_AUTO_CLEAR_DELAY_MS = 3000L
 private val DIAL_IN_CHART_HEIGHT_PORTRAIT = 200.dp
 private val DIAL_IN_CHART_HEIGHT_LANDSCAPE = 180.dp
 
@@ -89,6 +91,7 @@ private const val DILUTED_RATIO_THRESHOLD = ValidationUtils.OPTIMAL_BREW_RATIO_M
 @Composable
 fun ShotDetailsScreen(
     shotId: String,
+    modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
     onNavigateToShot: (String) -> Unit = {},
     viewModel: ShotDetailsViewModel = hiltViewModel()
@@ -106,64 +109,20 @@ fun ShotDetailsScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize()
     ) {
         // Top App Bar (hidden in landscape to save vertical space)
         if (!isLandscape) {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.title_shot_details),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back)
-                        )
-                    }
-                },
-                actions = {
-                    // Navigation between shots; always present, enabled when a neighbour exists
-                    IconButton(
-                        onClick = {
-                            viewModel.navigateToPreviousShot { id -> onNavigateToShot(id) }
-                        },
-                        enabled = uiState.shotDetails?.previousShot != null
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = stringResource(R.string.cd_previous_shot)
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            viewModel.navigateToNextShot { id -> onNavigateToShot(id) }
-                        },
-                        enabled = uiState.shotDetails?.nextShot != null
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = stringResource(R.string.cd_next_shot)
-                        )
-                    }
-
-                    // Delete button
-                    IconButton(
-                        onClick = { showDeleteDialog = true },
-                        enabled = uiState.shotDetails != null
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.cd_delete_shot),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+            ShotDetailsTopAppBar(
+                hasPreviousShot = uiState.shotDetails?.previousShot != null,
+                hasNextShot = uiState.shotDetails?.nextShot != null,
+                canDelete = uiState.shotDetails != null,
+                onNavigateBack = onNavigateBack,
+                onNavigatePrevious = { viewModel.navigateToPreviousShot(onNavigateToShot) },
+                onNavigateNext = { viewModel.navigateToNextShot(onNavigateToShot) },
+                onRequestDelete = { showDeleteDialog = true }
             )
-        } // End TopAppBar conditional
+        }
 
         // Content
         Box(
@@ -248,7 +207,7 @@ fun ShotDetailsScreen(
     uiState.error?.let { error ->
         LaunchedEffect(error) {
             // Auto-clear error after showing
-            kotlinx.coroutines.delay(3000)
+            kotlinx.coroutines.delay(ERROR_AUTO_CLEAR_DELAY_MS)
             viewModel.clearError()
         }
     }
@@ -267,9 +226,59 @@ fun ShotDetailsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShotDetailsTopAppBar(
+    hasPreviousShot: Boolean,
+    hasNextShot: Boolean,
+    canDelete: Boolean,
+    onNavigateBack: () -> Unit,
+    onNavigatePrevious: () -> Unit,
+    onNavigateNext: () -> Unit,
+    onRequestDelete: () -> Unit
+) {
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.title_shot_details),
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onNavigateBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.cd_back)
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onNavigatePrevious, enabled = hasPreviousShot) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.cd_previous_shot)
+                )
+            }
+            IconButton(onClick = onNavigateNext, enabled = hasNextShot) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.cd_next_shot)
+                )
+            }
+            IconButton(onClick = onRequestDelete, enabled = canDelete) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.cd_delete_shot),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    )
+}
+
 /** The full ledger column: verdict figures, dial-in path, next shot, breakdown, context. */
 @Composable
-private fun ShotDetailsContent(
+internal fun ShotDetailsContent(
     shotDetails: ShotDetails,
     onEditTaste: () -> Unit,
     onNavigateToShot: (String) -> Unit,
@@ -406,8 +415,8 @@ private fun FigureRows(
                 Text(
                     text = stringResource(
                         R.string.format_weight_in_out,
-                        shot.coffeeWeightIn.toInt(),
-                        shot.coffeeWeightOut.toInt()
+                        DecimalUtils.formatWeight(shot.coffeeWeightIn),
+                        DecimalUtils.formatWeight(shot.coffeeWeightOut)
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,

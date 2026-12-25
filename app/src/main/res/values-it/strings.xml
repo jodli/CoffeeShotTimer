@@ -355,7 +355,7 @@
     <!-- Format Strings -->
     <string name="format_days_since_roast">%1$d giorni dalla tostatura</string>
     <string name="format_days">%1$d giorni</string>
-    <string name="format_weight_in_out">%1$dg → %2$dg</string>
+    <string name="format_weight_in_out">%1$sg → %2$sg</string>
     <string name="format_shots_count">%1$d estrazioni</string>
     <string name="format_delete_bean_confirmation">Sei sicuro di voler eliminare \"%1$s\"? Il caffè verrà disattivato e nascosto dagli elenchi attivi.</string>
     <string name="format_delete_shot_confirmation">Sei sicuro di voler eliminare questa estrazione? Questa azione non può essere annullata.</string>
@@ -375,7 +375,7 @@
     <string name="format_timer_seconds">%1$ds</string>
 
     <!-- Weight and ratio format strings -->
-    <string name="format_weight_grams">%1$dg</string>
+    <string name="format_weight_grams">%1$sg</string>
 
     <!-- Content descriptions for weights display -->
     <string name="cd_decrease_coffee_out">Riduci resa di 1 grammo</string>
@@ -391,14 +391,18 @@
     <string name="button_apply_setting">Applica impostazione</string>
     <string name="dialog_adjust_coffee_in">Regola dose</string>
     <string name="text_enter_coffee_in_amount">Inserisci la quantità di caffè macinato (in grammi)</string>
+    <string name="dialog_adjust_coffee_out">Regola resa</string>
+    <string name="text_enter_coffee_out_amount">Inserisci il peso della resa (in grammi)</string>
     <string name="dialog_adjust_extraction_time">Imposta tempo di estrazione</string>
     <string name="text_enter_extraction_time">Inserisci il tempo di estrazione in secondi</string>
     <string name="validation_time_too_low">Il tempo deve essere di almeno %1$d secondi</string>
     <string name="validation_time_too_high">Il tempo non può superare %1$d secondi</string>
 
     <!-- Validation messages -->
-    <string name="validation_coffee_in_too_low">La dose deve essere di almeno %1$dg</string>
-    <string name="validation_coffee_in_too_high">La dose non può superare %1$dg</string>
+    <string name="validation_coffee_in_too_low">La dose deve essere di almeno %1$sg</string>
+    <string name="validation_coffee_in_too_high">La dose non può superare %1$sg</string>
+    <string name="validation_coffee_out_too_low">La resa deve essere di almeno %1$sg</string>
+    <string name="validation_coffee_out_too_high">La resa non può superare %1$sg</string>
 
     <!-- Text that appears multiple times -->
     <string name="text_inactive_bean">Caffè inattivo</string>

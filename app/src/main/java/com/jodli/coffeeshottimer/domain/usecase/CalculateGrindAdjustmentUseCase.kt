@@ -3,11 +3,15 @@ package com.jodli.coffeeshottimer.domain.usecase
 import com.jodli.coffeeshottimer.data.model.GrinderConfiguration
 import com.jodli.coffeeshottimer.data.repository.GrinderConfigRepository
 import com.jodli.coffeeshottimer.domain.exception.DomainException
-import com.jodli.coffeeshottimer.domain.model.*
+import com.jodli.coffeeshottimer.domain.model.AdjustmentDirection
+import com.jodli.coffeeshottimer.domain.model.ConfidenceLevel
+import com.jodli.coffeeshottimer.domain.model.DomainErrorCode
+import com.jodli.coffeeshottimer.domain.model.GrindAdjustmentRecommendation
+import com.jodli.coffeeshottimer.domain.model.TastePrimary
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
-import kotlin.math.round
 
 /**
  * Use case for calculating grind adjustment recommendations based on shot performance.
@@ -57,98 +61,91 @@ class CalculateGrindAdjustmentUseCase @Inject constructor(
         tasteFeedback: TastePrimary?
     ): Result<GrindAdjustmentRecommendation> {
         return try {
-            // Get grinder configuration
-            val configResult = grinderConfigRepository.getCurrentConfig()
-            if (configResult.isFailure) {
-                return Result.failure(
-                    configResult.exceptionOrNull() ?: DomainException(
-                        com.jodli.coffeeshottimer.domain.model.DomainErrorCode.GRINDER_CONFIG_NOT_FOUND,
-                        "Failed to get grinder configuration"
-                    )
-                )
-            }
-
-            val grinderConfig = configResult.getOrNull()
-                ?: return Result.failure(
+            val grinderConfig = loadGrinderConfig().getOrElse { return Result.failure(it) }
+            val currentValue = DecimalUtils.parseDouble(currentGrindSetting)
+            when {
+                currentValue == null -> Result.failure(
                     DomainException(
-                        com.jodli.coffeeshottimer.domain.model.DomainErrorCode.GRINDER_CONFIG_NOT_FOUND,
-                        "No grinder configuration found"
-                    )
-                )
-
-            // Validate current grind setting format
-            val currentValue = currentGrindSetting.toDoubleOrNull()
-                ?: return Result.failure(
-                    DomainException(
-                        com.jodli.coffeeshottimer.domain.model.DomainErrorCode.INVALID_GRIND_SETTING,
+                        DomainErrorCode.INVALID_GRIND_SETTING,
                         "Invalid grind setting format: $currentGrindSetting"
                     )
                 )
-
-            // Validate extraction time
-            if (extractionTimeSeconds < 0) {
-                return Result.failure(
+                extractionTimeSeconds < 0 -> Result.failure(
                     DomainException(
-                        com.jodli.coffeeshottimer.domain.model.DomainErrorCode.INVALID_EXTRACTION_TIME,
+                        DomainErrorCode.INVALID_EXTRACTION_TIME,
                         "Extraction time cannot be negative: $extractionTimeSeconds"
                     )
                 )
-            }
-
-            // Calculate time deviation from optimal range
-            val timeDeviation = calculateTimeDeviation(extractionTimeSeconds)
-
-            // Determine adjustment based on taste feedback and extraction time
-            // Prioritize taste feedback over timing when they conflict
-            val recommendation = when {
-                // First priority: Taste feedback (direct indicator of extraction quality)
-                tasteFeedback == TastePrimary.BITTER -> {
-                    calculateCoarserAdjustment(
-                        grinderConfig,
-                        currentValue,
-                        timeDeviation,
-                        tasteFeedback
-                    )
-                }
-                tasteFeedback == TastePrimary.SOUR -> {
-                    calculateFinerAdjustment(
-                        grinderConfig,
-                        currentValue,
-                        timeDeviation,
-                        tasteFeedback
-                    )
-                }
-                // Second priority: Timing-based recommendations (when no taste feedback)
-                extractionTimeSeconds < OPTIMAL_MIN_TIME -> {
-                    calculateFinerAdjustment(
-                        grinderConfig,
-                        currentValue,
-                        timeDeviation,
-                        tasteFeedback
-                    )
-                }
-                extractionTimeSeconds > OPTIMAL_MAX_TIME -> {
-                    calculateCoarserAdjustment(
-                        grinderConfig,
-                        currentValue,
-                        timeDeviation,
-                        tasteFeedback
-                    )
-                }
                 else -> {
-                    createNoChangeRecommendation(currentGrindSetting, extractionTimeSeconds, tasteFeedback)
+                    val timeDeviation = calculateTimeDeviation(extractionTimeSeconds)
+                    val recommendation = determineRecommendation(
+                        grinderConfig = grinderConfig,
+                        currentGrindSetting = currentGrindSetting,
+                        currentValue = currentValue,
+                        extractionTimeSeconds = extractionTimeSeconds,
+                        timeDeviation = timeDeviation,
+                        tasteFeedback = tasteFeedback
+                    )
+                    Result.success(recommendation)
                 }
             }
-
-            Result.success(recommendation)
         } catch (exception: Exception) {
             Result.failure(
                 DomainException(
-                    com.jodli.coffeeshottimer.domain.model.DomainErrorCode.CALCULATION_ERROR,
+                    DomainErrorCode.CALCULATION_ERROR,
                     "Failed to calculate grind adjustment",
                     exception
                 )
             )
+        }
+    }
+
+    private suspend fun loadGrinderConfig(): Result<GrinderConfiguration> {
+        val configResult = grinderConfigRepository.getCurrentConfig()
+        val config = configResult.getOrNull()
+        return when {
+            configResult.isFailure -> Result.failure(
+                configResult.exceptionOrNull() ?: DomainException(
+                    DomainErrorCode.GRINDER_CONFIG_NOT_FOUND,
+                    "Failed to get grinder configuration"
+                )
+            )
+            config == null -> Result.failure(
+                DomainException(
+                    DomainErrorCode.GRINDER_CONFIG_NOT_FOUND,
+                    "No grinder configuration found"
+                )
+            )
+            else -> Result.success(config)
+        }
+    }
+
+    private fun determineRecommendation(
+        grinderConfig: GrinderConfiguration,
+        currentGrindSetting: String,
+        currentValue: Double,
+        extractionTimeSeconds: Int,
+        timeDeviation: Int,
+        tasteFeedback: TastePrimary?
+    ): GrindAdjustmentRecommendation {
+        return when {
+            // First priority: Taste feedback (direct indicator of extraction quality)
+            tasteFeedback == TastePrimary.BITTER -> {
+                calculateCoarserAdjustment(grinderConfig, currentValue, timeDeviation, tasteFeedback)
+            }
+            tasteFeedback == TastePrimary.SOUR -> {
+                calculateFinerAdjustment(grinderConfig, currentValue, timeDeviation, tasteFeedback)
+            }
+            // Second priority: Timing-based recommendations (when no taste feedback)
+            extractionTimeSeconds < OPTIMAL_MIN_TIME -> {
+                calculateFinerAdjustment(grinderConfig, currentValue, timeDeviation, tasteFeedback)
+            }
+            extractionTimeSeconds > OPTIMAL_MAX_TIME -> {
+                calculateCoarserAdjustment(grinderConfig, currentValue, timeDeviation, tasteFeedback)
+            }
+            else -> {
+                createNoChangeRecommendation(currentGrindSetting, extractionTimeSeconds, tasteFeedback)
+            }
         }
     }
 
@@ -175,12 +172,13 @@ class CalculateGrindAdjustmentUseCase @Inject constructor(
         tasteFeedback: TastePrimary?
     ): GrindAdjustmentRecommendation {
         val adjustmentSteps = calculateAdjustmentSteps(abs(timeDeviation))
-        val adjustmentAmount = adjustmentSteps * config.stepSize
-        val newValue = (currentValue - adjustmentAmount).coerceAtLeast(config.scaleMin.toDouble())
-
-        // If we hit the minimum limit, adjust steps accordingly
-        val actualAdjustmentAmount = currentValue - newValue
-        val actualSteps = round(actualAdjustmentAmount / config.stepSize).toInt()
+        val (newValue, actualSteps) = DecimalUtils.adjustGrindSetting(
+            current = currentValue,
+            steps = -adjustmentSteps,
+            stepSize = config.stepSize,
+            min = config.scaleMin.toDouble(),
+            max = config.scaleMax.toDouble()
+        )
 
         val confidence = calculateConfidence(timeDeviation, tasteFeedback)
 
@@ -205,12 +203,13 @@ class CalculateGrindAdjustmentUseCase @Inject constructor(
         tasteFeedback: TastePrimary?
     ): GrindAdjustmentRecommendation {
         val adjustmentSteps = calculateAdjustmentSteps(abs(timeDeviation))
-        val adjustmentAmount = adjustmentSteps * config.stepSize
-        val newValue = (currentValue + adjustmentAmount).coerceAtMost(config.scaleMax.toDouble())
-
-        // If we hit the maximum limit, adjust steps accordingly
-        val actualAdjustmentAmount = newValue - currentValue
-        val actualSteps = round(actualAdjustmentAmount / config.stepSize).toInt()
+        val (newValue, actualSteps) = DecimalUtils.adjustGrindSetting(
+            current = currentValue,
+            steps = adjustmentSteps,
+            stepSize = config.stepSize,
+            min = config.scaleMin.toDouble(),
+            max = config.scaleMax.toDouble()
+        )
 
         val confidence = calculateConfidence(timeDeviation, tasteFeedback)
 

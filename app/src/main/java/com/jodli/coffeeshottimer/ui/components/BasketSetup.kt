@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.jodli.coffeeshottimer.R
 import com.jodli.coffeeshottimer.data.model.BasketPreset
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.theme.LocalSpacing
 import com.jodli.coffeeshottimer.ui.theme.zoneColors
 
@@ -35,10 +36,10 @@ private fun BasketPreset.matches(
     outMin: String,
     outMax: String
 ): Boolean {
-    return inMin.toFloatOrNull() == coffeeInMin &&
-        inMax.toFloatOrNull() == coffeeInMax &&
-        outMin.toFloatOrNull() == coffeeOutMin &&
-        outMax.toFloatOrNull() == coffeeOutMax
+    return DecimalUtils.parseFloat(inMin) == coffeeInMin &&
+        DecimalUtils.parseFloat(inMax) == coffeeInMax &&
+        DecimalUtils.parseFloat(outMin) == coffeeOutMin &&
+        DecimalUtils.parseFloat(outMax) == coffeeOutMax
 }
 
 @Composable
@@ -210,8 +211,8 @@ private fun basketAvgIn(
 
 /** The parsed (min, max) pair when both parse and min < max; null otherwise. */
 private fun orderedPair(min: String, max: String): Pair<Float, Float>? {
-    val minVal = min.toFloatOrNull()
-    val maxVal = max.toFloatOrNull()
+    val minVal = DecimalUtils.parseFloat(min)
+    val maxVal = DecimalUtils.parseFloat(max)
     return if (minVal != null && maxVal != null && minVal < maxVal) {
         minVal to maxVal
     } else {

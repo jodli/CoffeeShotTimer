@@ -32,6 +32,7 @@ import com.jodli.coffeeshottimer.domain.usecase.ExtractionTimeAnalysis
 import com.jodli.coffeeshottimer.domain.usecase.GrinderSettingAnalysis
 import com.jodli.coffeeshottimer.domain.usecase.GrinderSettingStats
 import com.jodli.coffeeshottimer.domain.usecase.ShotTrends
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.components.ChartShot
 import com.jodli.coffeeshottimer.ui.components.DataCell
 import com.jodli.coffeeshottimer.ui.components.RuledRow
@@ -274,7 +275,9 @@ fun GrinderSettingsTable(
             ),
             header = true
         )
-        val stats = analysis.settingStats.sortedBy { it.setting.toDoubleOrNull() ?: Double.MAX_VALUE }
+        val stats = analysis.settingStats.sortedBy {
+            DecimalUtils.parseDouble(it.setting) ?: Double.MAX_VALUE
+        }
         stats.forEach { setting ->
             GrinderTableRow(
                 cells = listOf(

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jodli.coffeeshottimer.R
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.components.CoffeePrimaryButton
 import com.jodli.coffeeshottimer.ui.components.CoffeeSecondaryButton
 import com.jodli.coffeeshottimer.ui.components.DataCell
@@ -164,28 +165,36 @@ fun EquipmentSetupSummaryScreen(
     }
 }
 
+private const val SINGLE_BASKET_MAX_MIN = 10f
+private const val SINGLE_BASKET_MAX_HIGH = 14f
+private const val DOUBLE_BASKET_MIN_LOW = 14f
+private const val DOUBLE_BASKET_MIN_HIGH = 20f
+
 /**
  * Calculate the number of grinder steps based on range and step size
  */
 private fun calculateGrinderSteps(grinderMin: String, grinderMax: String, stepSize: String): Int {
-    val minValue = grinderMin.toIntOrNull() ?: return 0
-    val maxValue = grinderMax.toIntOrNull() ?: return 0
-    val stepSizeValue = stepSize.toDoubleOrNull() ?: return 0
+    val minValue = grinderMin.toIntOrNull()
+    val maxValue = grinderMax.toIntOrNull()
+    val validStepSize = DecimalUtils.parseDouble(stepSize)?.takeIf { it > 0 }
 
-    if (stepSizeValue <= 0) return 0
-
-    val rangeSize = maxValue - minValue
-    return (rangeSize / stepSizeValue).toInt() + 1 // +1 because we include both endpoints
+    return if (minValue != null && maxValue != null && validStepSize != null) {
+        // +1 because we include both endpoints
+        DecimalUtils.countStepIntervals(minValue.toDouble(), maxValue.toDouble(), validStepSize) + 1
+    } else {
+        0
+    }
 }
 
 @Composable
 private fun determineBasketType(coffeeInMin: String, coffeeInMax: String): String {
-    val inMin = coffeeInMin.toFloatOrNull() ?: return stringResource(R.string.basket_type_custom)
-    val inMax = coffeeInMax.toFloatOrNull() ?: return stringResource(R.string.basket_type_custom)
+    val inMin = DecimalUtils.parseFloat(coffeeInMin)
+    val inMax = DecimalUtils.parseFloat(coffeeInMax)
 
     return when {
-        inMin <= 10 && inMax <= 14 -> stringResource(R.string.basket_type_single)
-        inMin >= 14 && inMax >= 20 -> stringResource(R.string.basket_type_double)
+        inMin == null || inMax == null -> stringResource(R.string.basket_type_custom)
+        inMin <= SINGLE_BASKET_MAX_MIN && inMax <= SINGLE_BASKET_MAX_HIGH -> stringResource(R.string.basket_type_single)
+        inMin >= DOUBLE_BASKET_MIN_LOW && inMax >= DOUBLE_BASKET_MIN_HIGH -> stringResource(R.string.basket_type_double)
         else -> stringResource(R.string.basket_type_custom)
     }
 }
