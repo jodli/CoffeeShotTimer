@@ -9,6 +9,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 ### Added
 
 - [*] Italian language support.
+- [*] 0.1 g decimal weight support for dose and yield across recording, shot history, and shot details, with locale-aware comma/dot input.
+
+### Fixed
+
+- Fixed grind-setting slider rounding so fractional steps (e.g. 0.2) move evenly without skipping values.
 
 ## [2.3.0]
 

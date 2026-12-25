@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -39,14 +40,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.jodli.coffeeshottimer.R
 import com.jodli.coffeeshottimer.data.model.Bean
 import com.jodli.coffeeshottimer.domain.usecase.ShotHistoryFilter
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.theme.LocalSpacing
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+
+private const val MILLIS_PER_DAY = 86_400_000L
 
 @Composable
 fun ShotHistoryFilterDialog(
@@ -275,6 +281,7 @@ fun ShotHistoryFilterDialog(
                                 onValueChange = { minBrewRatio = it },
                                 label = stringResource(R.string.label_min_ratio),
                                 placeholder = stringResource(R.string.placeholder_min_ratio),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
 
@@ -283,6 +290,7 @@ fun ShotHistoryFilterDialog(
                                 onValueChange = { maxBrewRatio = it },
                                 label = stringResource(R.string.label_max_ratio),
                                 placeholder = stringResource(R.string.placeholder_max_ratio),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -390,10 +398,10 @@ fun ShotHistoryFilterDialog(
                             val filter = ShotHistoryFilter(
                                 beanId = selectedBeanId,
                                 startDate = startDate?.atStartOfDay(),
-                                endDate = endDate?.atTime(23, 59, 59),
+                                endDate = endDate?.atTime(LocalTime.MAX),
                                 grinderSetting = grinderSetting.takeIf { it.isNotBlank() },
-                                minBrewRatio = minBrewRatio.toDoubleOrNull(),
-                                maxBrewRatio = maxBrewRatio.toDoubleOrNull(),
+                                minBrewRatio = DecimalUtils.parseDouble(minBrewRatio),
+                                maxBrewRatio = DecimalUtils.parseDouble(maxBrewRatio),
                                 minExtractionTime = minExtractionTime.toIntOrNull(),
                                 maxExtractionTime = maxExtractionTime.toIntOrNull(),
                                 onlyOptimalExtractionTime = onlyOptimalTime.takeIf { it },
@@ -453,7 +461,7 @@ private fun DatePickerDialog(
     initialDate: LocalDate? = null
 ) {
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initialDate?.toEpochDay()?.times(24 * 60 * 60 * 1000)
+        initialSelectedDateMillis = initialDate?.toEpochDay()?.times(MILLIS_PER_DAY)
     )
 
     DatePickerDialog(
@@ -462,7 +470,7 @@ private fun DatePickerDialog(
             TextButton(
                 onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        val date = LocalDate.ofEpochDay(millis / (24 * 60 * 60 * 1000))
+                        val date = LocalDate.ofEpochDay(millis / MILLIS_PER_DAY)
                         onDateSelected(date)
                     }
                 }

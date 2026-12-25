@@ -359,7 +359,7 @@
     <!-- Format Strings -->
     <string name="format_days_since_roast">%1$d Tage seit Röstung</string>
     <string name="format_days">%1$d Tage</string>
-    <string name="format_weight_in_out">%1$dg → %2$dg</string>
+    <string name="format_weight_in_out">%1$sg → %2$sg</string>
     <string name="format_shots_count">%1$d Shots</string>
     <string name="format_delete_bean_confirmation">Bist du sicher, dass du \"%1$s\" löschen möchtest? Dies deaktiviert die Bohne und versteckt sie aus aktiven Listen.</string>
     <string name="format_delete_shot_confirmation">Bist du sicher, dass du diesen Shot löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.</string>
@@ -563,7 +563,7 @@
 
     <!-- Timer and Weight Format Strings -->
     <string name="format_timer_seconds">%1$ds</string>
-    <string name="format_weight_grams">%1$dg</string>
+    <string name="format_weight_grams">%1$sg</string>
     
     <!-- Content Descriptions for RecordShotScreen -->
     <string name="cd_decrease_coffee_out">Ausgabe um 1 Gramm verringern</string>
@@ -579,14 +579,18 @@
     <string name="button_apply_setting">Einstellung anwenden</string>
     <string name="dialog_adjust_coffee_in">Kaffeemenge anpassen</string>
     <string name="text_enter_coffee_in_amount">Geben Sie die Menge an Kaffeepulver ein (in Gramm)</string>
+    <string name="dialog_adjust_coffee_out">Ausgabe anpassen</string>
+    <string name="text_enter_coffee_out_amount">Geben Sie die Ausgabemenge ein (in Gramm)</string>
     <string name="dialog_adjust_extraction_time">Extraktionszeit einstellen</string>
     <string name="text_enter_extraction_time">Geben Sie die Extraktionszeit in Sekunden ein</string>
     <string name="validation_time_too_low">Zeit muss mindestens %1$d Sekunden betragen</string>
     <string name="validation_time_too_high">Zeit kann nicht mehr als %1$d Sekunden betragen</string>
     
     <!-- Validation Messages -->
-    <string name="validation_coffee_in_too_low">Kaffeemenge muss mindestens %1$dg betragen</string>
-    <string name="validation_coffee_in_too_high">Kaffeemenge kann nicht mehr als %1$dg betragen</string>
+    <string name="validation_coffee_in_too_low">Kaffeemenge muss mindestens %1$sg betragen</string>
+    <string name="validation_coffee_in_too_high">Kaffeemenge kann nicht mehr als %1$sg betragen</string>
+    <string name="validation_coffee_out_too_low">Ausgabe muss mindestens %1$sg betragen</string>
+    <string name="validation_coffee_out_too_high">Ausgabe kann nicht mehr als %1$sg betragen</string>
 
     <!-- Shot Recorded Dialog - Grind Adjustment Feedback -->
     <string name="feedback_shot_ran_fast">Shot lief zu schnell – Mahlgrad anpassen</string>

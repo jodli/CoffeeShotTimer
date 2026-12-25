@@ -357,7 +357,7 @@
     <!-- Format Strings -->
     <string name="format_days_since_roast">%1$d days since roast</string>
     <string name="format_days">%1$d days</string>
-    <string name="format_weight_in_out">%1$dg → %2$dg</string>
+    <string name="format_weight_in_out">%1$sg → %2$sg</string>
     <string name="format_shots_count">%1$d shots</string>
     <string name="format_delete_bean_confirmation">Are you sure you want to delete \"%1$s\"? This will deactivate the bean and hide it from active lists.</string>
     <string name="format_delete_shot_confirmation">Are you sure you want to delete this shot? This action cannot be undone.</string>
@@ -378,7 +378,7 @@
     <string name="format_timer_seconds">%1$ds</string>
     
     <!-- Weight and ratio format strings -->
-    <string name="format_weight_grams">%1$dg</string>
+    <string name="format_weight_grams">%1$sg</string>
     
     <!-- Content descriptions for weights display -->
     <string name="cd_decrease_coffee_out">Decrease coffee out by 1 gram</string>
@@ -394,14 +394,18 @@
     <string name="button_apply_setting">Apply Setting</string>
     <string name="dialog_adjust_coffee_in">Adjust Coffee In</string>
     <string name="text_enter_coffee_in_amount">Enter the amount of coffee grounds (in grams)</string>
+    <string name="dialog_adjust_coffee_out">Adjust Coffee Out</string>
+    <string name="text_enter_coffee_out_amount">Enter the espresso yield weight (in grams)</string>
     <string name="dialog_adjust_extraction_time">Set Extraction Time</string>
     <string name="text_enter_extraction_time">Enter the extraction time in seconds</string>
     <string name="validation_time_too_low">Time must be at least %1$d seconds</string>
     <string name="validation_time_too_high">Time cannot exceed %1$d seconds</string>
     
     <!-- Validation messages -->
-    <string name="validation_coffee_in_too_low">Coffee in must be at least %1$dg</string>
-    <string name="validation_coffee_in_too_high">Coffee in cannot exceed %1$dg</string>
+    <string name="validation_coffee_in_too_low">Coffee in must be at least %1$sg</string>
+    <string name="validation_coffee_in_too_high">Coffee in cannot exceed %1$sg</string>
+    <string name="validation_coffee_out_too_low">Coffee out must be at least %1$sg</string>
+    <string name="validation_coffee_out_too_high">Coffee out cannot exceed %1$sg</string>
 
     <!-- Text that appears multiple times -->
     <string name="text_inactive_bean">Inactive Bean</string>

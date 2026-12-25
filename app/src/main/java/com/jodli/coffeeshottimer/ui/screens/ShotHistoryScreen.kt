@@ -35,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.jodli.coffeeshottimer.R
 import com.jodli.coffeeshottimer.data.model.Shot
 import com.jodli.coffeeshottimer.domain.usecase.ShotHistoryFilter
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.components.EmptyState
 import com.jodli.coffeeshottimer.ui.components.ErrorState
 import com.jodli.coffeeshottimer.ui.components.LEDGER_RATIO_COLUMN_WIDTH
@@ -75,6 +77,7 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun ShotHistoryScreen(
+    modifier: Modifier = Modifier,
     onShotClick: (String) -> Unit = {},
     initialBeanIdFilter: String? = null,
     viewModel: ShotHistoryViewModel = hiltViewModel()
@@ -113,7 +116,7 @@ fun ShotHistoryScreen(
         } else {
             spacing.screenPadding
         },
-        modifier = Modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize()
     )
     // Filter dialog (shared between portrait and landscape)
     if (showFilterDialog) {
@@ -131,7 +134,7 @@ fun ShotHistoryScreen(
 
 /** One layout for both orientations; only the padding differs. */
 @Composable
-private fun ShotHistoryLayout(
+internal fun ShotHistoryLayout(
     uiState: ShotHistoryUiState,
     currentFilter: ShotHistoryFilter,
     onToggleAnalysisView: () -> Unit,
@@ -163,13 +166,13 @@ private fun ShotHistoryLayout(
 
         when {
             uiState.isLoading -> {
-                Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     LoadingIndicator(message = stringResource(R.string.loading_shot_history))
                 }
             }
 
             uiState.error != null -> {
-                Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     ErrorState(
                         title = stringResource(R.string.error_loading_shots),
                         message = uiState.error ?: "Unknown error occurred",
@@ -179,7 +182,7 @@ private fun ShotHistoryLayout(
             }
 
             uiState.isEmpty -> {
-                Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     EmptyState(
                         icon = Icons.AutoMirrored.Filled.List,
                         title = if (currentFilter.hasFilters()) {
@@ -398,8 +401,8 @@ private fun ShotLedgerRow(
                 append(
                     stringResource(
                         R.string.format_weight_in_out,
-                        shot.coffeeWeightIn.toInt(),
-                        shot.coffeeWeightOut.toInt()
+                        DecimalUtils.formatWeight(shot.coffeeWeightIn),
+                        DecimalUtils.formatWeight(shot.coffeeWeightOut)
                     )
                 )
                 if (shot.grinderSetting.isNotBlank()) {
@@ -452,53 +455,56 @@ private fun ShotAnalysisView(
     currentFilter: ShotHistoryFilter,
     modifier: Modifier = Modifier
 ) {
-    if (uiState.analysisLoading) {
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            LoadingIndicator(message = stringResource(R.string.loading_analysis))
-        }
-        return
-    }
-
-    if (!uiState.hasAnalysisData) {
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            EmptyState(
-                icon = Icons.Default.Info,
-                title = stringResource(R.string.text_no_analysis_data),
-                description = stringResource(R.string.text_record_shots_analysis)
-            )
-        }
-        return
-    }
-
-    val trendPoints = uiState.shots.mapNotNull { shot ->
-        uiState.qualityScores[shot.id]?.let { score ->
-            TrendDataPoint(date = shot.timestamp.toLocalDate(), score = score)
-        }
-    }
-
-    if (LocalIsLandscape.current) {
-        val landscapeSpacing = LocalSpacing.current.landscapeSpacing()
-        Row(modifier = modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(landscapeSpacing)) {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
-            ) {
-                chartItems(uiState, currentFilter)
-            }
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
-            ) {
-                figuresItems(uiState, trendPoints)
+    when {
+        uiState.analysisLoading -> {
+            Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                LoadingIndicator(message = stringResource(R.string.loading_analysis))
             }
         }
-    } else {
-        LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
-        ) {
-            chartItems(uiState, currentFilter)
-            figuresItems(uiState, trendPoints)
+        !uiState.hasAnalysisData -> {
+            Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                EmptyState(
+                    icon = Icons.Default.Info,
+                    title = stringResource(R.string.text_no_analysis_data),
+                    description = stringResource(R.string.text_record_shots_analysis)
+                )
+            }
+        }
+        else -> {
+            val trendPoints = uiState.shots.mapNotNull { shot ->
+                uiState.qualityScores[shot.id]?.let { score ->
+                    TrendDataPoint(date = shot.timestamp.toLocalDate(), score = score)
+                }
+            }
+
+            if (LocalIsLandscape.current) {
+                val landscapeSpacing = LocalSpacing.current.landscapeSpacing()
+                Row(
+                    modifier = modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(landscapeSpacing)
+                ) {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
+                    ) {
+                        chartItems(uiState, currentFilter)
+                    }
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
+                    ) {
+                        figuresItems(uiState, trendPoints)
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = modifier,
+                    contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
+                ) {
+                    chartItems(uiState, currentFilter)
+                    figuresItems(uiState, trendPoints)
+                }
+            }
         }
     }
 }
@@ -542,10 +548,11 @@ private fun LoadMoreItem(
     modifier: Modifier = Modifier
 ) {
     val spacing = LocalSpacing.current
+    val currentOnLoadMore by rememberUpdatedState(onLoadMore)
 
     LaunchedEffect(Unit) {
         if (!isLoading) {
-            onLoadMore()
+            currentOnLoadMore()
         }
     }
 

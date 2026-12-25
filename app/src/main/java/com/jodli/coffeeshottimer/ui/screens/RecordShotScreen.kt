@@ -70,6 +70,7 @@ import com.jodli.coffeeshottimer.data.model.Bean
 import com.jodli.coffeeshottimer.domain.model.PersistentGrindRecommendation
 import com.jodli.coffeeshottimer.domain.usecase.TimerMode
 import com.jodli.coffeeshottimer.domain.usecase.TimerState
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.components.AutomaticTimerCircle
 import com.jodli.coffeeshottimer.ui.components.CoffeePrimaryButton
 import com.jodli.coffeeshottimer.ui.components.DataCell
@@ -89,6 +90,8 @@ private val TIMER_MAX_SIZE = 440.dp
 private const val TIMER_NUMERAL_OF_SIZE = 0.17f
 private const val TIMER_NUMERAL_MIN_SP = 44f
 private const val TIMER_NUMERAL_MAX_SP = 80f
+private const val LANDSCAPE_TIMER_WEIGHT = 0.45f
+private const val LANDSCAPE_CONTROLS_WEIGHT = 0.55f
 
 /**
  * RecordShotScreen - Production Implementation
@@ -134,6 +137,8 @@ fun RecordShotScreen(
     // Basket configuration
     val basketCoffeeInMin by viewModel.basketCoffeeInMin.collectAsState()
     val basketCoffeeInMax by viewModel.basketCoffeeInMax.collectAsState()
+    val basketCoffeeOutMin by viewModel.basketCoffeeOutMin.collectAsState()
+    val basketCoffeeOutMax by viewModel.basketCoffeeOutMax.collectAsState()
 
     // Timer mode state
     val timerMode by viewModel.timerMode.collectAsState()
@@ -142,6 +147,7 @@ fun RecordShotScreen(
     // UI state
     var showGrinderSheet by remember { mutableStateOf(false) }
     var showCoffeeInDialog by remember { mutableStateOf(false) }
+    var showCoffeeOutDialog by remember { mutableStateOf(false) }
     var showManualTimeDialog by remember { mutableStateOf(false) }
 
     // Refresh current bean when screen becomes visible
@@ -168,6 +174,7 @@ fun RecordShotScreen(
         onNavigateToBeanManagement = onNavigateToBeanManagement,
         onShowGrinderSheet = { showGrinderSheet = true },
         onShowCoffeeInDialog = { showCoffeeInDialog = true },
+        onShowCoffeeOutDialog = { showCoffeeOutDialog = true },
         onToggleTimerMode = { viewModel.toggleTimerMode() },
         onManualTimeChange = { newTime -> viewModel.setManualTime(newTime) },
         onShowManualTimeDialog = { showManualTimeDialog = true },
@@ -175,40 +182,136 @@ fun RecordShotScreen(
         onStartTimer = { viewModel.startTimer() },
         onResetTimer = { viewModel.resetTimer() },
         onStepCoffeeWeightOut = { grams -> viewModel.stepCoffeeWeightOut(grams) },
-        onRecordShot = { viewModel.recordShot() }
+        onSave = { viewModel.recordShot() }
     )
 
+    RecordShotDialogs(
+        grinderSetting = grinderSetting,
+        grinderMin = grinderMin,
+        grinderMax = grinderMax,
+        grinderStep = grinderStep,
+        persistentRecommendation = persistentRecommendation,
+        coffeeWeightIn = coffeeWeightIn,
+        coffeeWeightOut = coffeeWeightOut,
+        basketCoffeeInMin = basketCoffeeInMin,
+        basketCoffeeInMax = basketCoffeeInMax,
+        basketCoffeeOutMin = basketCoffeeOutMin,
+        basketCoffeeOutMax = basketCoffeeOutMax,
+        manualTimeSeconds = manualTimeSeconds,
+        showGrinderSheet = showGrinderSheet,
+        onDismissGrinderSheet = { showGrinderSheet = false },
+        showCoffeeInDialog = showCoffeeInDialog,
+        onDismissCoffeeInDialog = { showCoffeeInDialog = false },
+        showCoffeeOutDialog = showCoffeeOutDialog,
+        onDismissCoffeeOutDialog = { showCoffeeOutDialog = false },
+        showManualTimeDialog = showManualTimeDialog,
+        onDismissManualTimeDialog = { showManualTimeDialog = false },
+        showShotRecordedDialog = showShotRecordedDialog,
+        recordedShotData = recordedShotData,
+        grindAdjustment = grindAdjustment,
+        onUpdateGrinderSetting = viewModel::updateGrinderSetting,
+        onDismissRecommendation = viewModel::dismissPersistentRecommendation,
+        onUpdateCoffeeWeightIn = viewModel::updateCoffeeWeightIn,
+        onUpdateCoffeeWeightOut = viewModel::updateCoffeeWeightOut,
+        onSetManualTime = viewModel::setManualTime,
+        onCalculateGrindAdjustment = viewModel::calculateGrindAdjustmentForTaste,
+        onRecordTasteFeedback = viewModel::recordTasteFeedback,
+        onHideShotRecordedDialog = viewModel::hideShotRecordedDialog,
+        onNavigateToShotDetails = onNavigateToShotDetails
+    )
+}
+
+@Composable
+private fun RecordShotDialogs(
+    grinderSetting: String,
+    grinderMin: Float,
+    grinderMax: Float,
+    grinderStep: Double,
+    persistentRecommendation: PersistentGrindRecommendation?,
+    coffeeWeightIn: String,
+    coffeeWeightOut: String,
+    basketCoffeeInMin: Float,
+    basketCoffeeInMax: Float,
+    basketCoffeeOutMin: Float,
+    basketCoffeeOutMax: Float,
+    manualTimeSeconds: Int,
+    showGrinderSheet: Boolean,
+    onDismissGrinderSheet: () -> Unit,
+    showCoffeeInDialog: Boolean,
+    onDismissCoffeeInDialog: () -> Unit,
+    showCoffeeOutDialog: Boolean,
+    onDismissCoffeeOutDialog: () -> Unit,
+    showManualTimeDialog: Boolean,
+    onDismissManualTimeDialog: () -> Unit,
+    showShotRecordedDialog: Boolean,
+    recordedShotData: com.jodli.coffeeshottimer.ui.viewmodel.RecordedShotData?,
+    grindAdjustment: com.jodli.coffeeshottimer.domain.model.GrindAdjustmentRecommendation?,
+    onUpdateGrinderSetting: (String) -> Unit,
+    onDismissRecommendation: () -> Unit,
+    onUpdateCoffeeWeightIn: (String) -> Unit,
+    onUpdateCoffeeWeightOut: (String) -> Unit,
+    onSetManualTime: (Int) -> Unit,
+    onCalculateGrindAdjustment: (com.jodli.coffeeshottimer.domain.model.TastePrimary?) -> Unit,
+    onRecordTasteFeedback: (
+        String,
+        com.jodli.coffeeshottimer.domain.model.TastePrimary,
+        com.jodli.coffeeshottimer.domain.model.TasteSecondary?
+    ) -> Unit,
+    onHideShotRecordedDialog: () -> Unit,
+    onNavigateToShotDetails: (String) -> Unit
+) {
     // Grinder adjustment bottom sheet
     if (showGrinderSheet) {
         GrinderAdjustmentBottomSheet(
-            currentSetting = grinderSetting.toFloatOrNull() ?: grinderMin,
+            currentSetting = DecimalUtils.parseFloat(grinderSetting) ?: grinderMin,
             minValue = grinderMin,
             maxValue = grinderMax,
             stepSize = grinderStep,
             persistentRecommendation = persistentRecommendation,
-            onSettingChange = { newValue ->
-                viewModel.updateGrinderSetting(newValue.toString())
-            },
+            onSettingChange = onUpdateGrinderSetting,
             onApplyRecommendation = {
                 persistentRecommendation?.let {
-                    viewModel.updateGrinderSetting(it.suggestedGrindSetting)
-                    viewModel.dismissPersistentRecommendation()
+                    onUpdateGrinderSetting(it.suggestedGrindSetting)
+                    onDismissRecommendation()
                 }
             },
-            onDismiss = { showGrinderSheet = false }
+            onDismiss = onDismissGrinderSheet
         )
     }
 
     // Coffee In adjustment dialog
     if (showCoffeeInDialog) {
-        CoffeeInDialog(
-            currentValue = coffeeWeightIn.toDoubleOrNull() ?: basketCoffeeInMin.toDouble(),
+        WeightInputDialog(
+            title = stringResource(R.string.dialog_adjust_coffee_in),
+            description = stringResource(R.string.text_enter_coffee_in_amount),
+            fieldLabel = stringResource(R.string.label_coffee_in),
+            tooLowRes = R.string.validation_coffee_in_too_low,
+            tooHighRes = R.string.validation_coffee_in_too_high,
+            currentValue = DecimalUtils.parseDouble(coffeeWeightIn) ?: basketCoffeeInMin.toDouble(),
             minValue = basketCoffeeInMin,
             maxValue = basketCoffeeInMax,
             onValueChange = { newValue ->
-                viewModel.updateCoffeeWeightIn(newValue.toInt().toString())
+                onUpdateCoffeeWeightIn(DecimalUtils.formatWeightCanonical(newValue))
             },
-            onDismiss = { showCoffeeInDialog = false }
+            onDismiss = onDismissCoffeeInDialog
+        )
+    }
+
+    // Coffee Out adjustment dialog (0.1 g precision entry alongside +/- 1 g quick tap buttons)
+    if (showCoffeeOutDialog) {
+        WeightInputDialog(
+            title = stringResource(R.string.dialog_adjust_coffee_out),
+            description = stringResource(R.string.text_enter_coffee_out_amount),
+            fieldLabel = stringResource(R.string.label_coffee_out),
+            tooLowRes = R.string.validation_coffee_out_too_low,
+            tooHighRes = R.string.validation_coffee_out_too_high,
+            currentValue = DecimalUtils.parseDouble(coffeeWeightOut) ?: basketCoffeeOutMin.toDouble(),
+            minValue = basketCoffeeOutMin,
+            maxValue = basketCoffeeOutMax,
+            onValueChange = { newValue ->
+                onUpdateCoffeeWeightOut(DecimalUtils.formatWeightCanonical(newValue))
+            },
+            onDismiss = onDismissCoffeeOutDialog
         )
     }
 
@@ -216,36 +319,31 @@ fun RecordShotScreen(
     if (showManualTimeDialog) {
         ManualTimeDialog(
             currentValue = manualTimeSeconds,
-            onValueChange = { newValue ->
-                viewModel.setManualTime(newValue)
-            },
-            onDismiss = { showManualTimeDialog = false }
+            onValueChange = onSetManualTime,
+            onDismiss = onDismissManualTimeDialog
         )
     }
 
     // Shot recorded success dialog
     if (showShotRecordedDialog && recordedShotData != null) {
-        val data = recordedShotData!!
         ShotRecordedDialog(
-            brewRatio = data.brewRatio,
-            extractionTime = data.extractionTime,
-            suggestedTaste = data.suggestedTaste,
+            brewRatio = recordedShotData.brewRatio,
+            extractionTime = recordedShotData.extractionTime,
+            suggestedTaste = recordedShotData.suggestedTaste,
             grindAdjustment = grindAdjustment,
-            onTasteSelected = { primary, secondary ->
+            onTasteSelected = { primary, _ ->
                 // Reactive UI updates - recalculate grind adjustment
-                viewModel.calculateGrindAdjustmentForTaste(primary)
+                onCalculateGrindAdjustment(primary)
             },
             onSubmit = { primary, secondary ->
                 // Save taste feedback to database
                 if (primary != null) {
-                    viewModel.recordTasteFeedback(data.shotId, primary, secondary)
+                    onRecordTasteFeedback(recordedShotData.shotId, primary, secondary)
                 }
             },
-            onDismiss = {
-                viewModel.hideShotRecordedDialog()
-            },
+            onDismiss = onHideShotRecordedDialog,
             onViewDetails = {
-                onNavigateToShotDetails(data.shotId)
+                onNavigateToShotDetails(recordedShotData.shotId)
             }
         )
     }
@@ -256,7 +354,7 @@ fun RecordShotScreen(
  * yield and save after it. Portrait stacks the sections; landscape puts the dial on the left.
  */
 @Composable
-private fun RecordShotScreenContent(
+internal fun RecordShotScreenContent(
     selectedBean: Bean?,
     grinderSetting: String,
     suggestedGrindSetting: String?,
@@ -272,6 +370,7 @@ private fun RecordShotScreenContent(
     onNavigateToBeanManagement: () -> Unit,
     onShowGrinderSheet: () -> Unit,
     onShowCoffeeInDialog: () -> Unit,
+    onShowCoffeeOutDialog: () -> Unit,
     onToggleTimerMode: () -> Unit,
     onManualTimeChange: (Int) -> Unit,
     onShowManualTimeDialog: () -> Unit,
@@ -279,7 +378,7 @@ private fun RecordShotScreenContent(
     onStartTimer: () -> Unit,
     onResetTimer: () -> Unit,
     onStepCoffeeWeightOut: (Int) -> Unit,
-    onRecordShot: () -> Unit
+    onSave: () -> Unit
 ) {
     val view = LocalView.current
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -319,6 +418,7 @@ private fun RecordShotScreenContent(
         YieldRow(
             coffeeWeightOut = coffeeWeightOut,
             formattedBrewRatio = formattedBrewRatio,
+            onCoffeeOutClick = onShowCoffeeOutDialog,
             onStep = onStepCoffeeWeightOut
         )
     }
@@ -334,7 +434,7 @@ private fun RecordShotScreenContent(
         }
         SaveShotButton(
             enabled = isFormValid,
-            onClick = withHaptic(HapticFeedbackConstants.CONFIRM, onRecordShot),
+            onClick = withHaptic(HapticFeedbackConstants.CONFIRM, onSave),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
@@ -351,12 +451,12 @@ private fun RecordShotScreenContent(
         ) {
             timerSection(
                 Modifier
-                    .weight(0.45f)
+                    .weight(LANDSCAPE_TIMER_WEIGHT)
                     .fillMaxHeight()
             )
             Column(
                 modifier = Modifier
-                    .weight(0.55f)
+                    .weight(LANDSCAPE_CONTROLS_WEIGHT)
                     .fillMaxHeight()
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -447,7 +547,7 @@ private fun RecipeRow(
     onCoffeeInClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val inGrams = coffeeWeightIn.toDoubleOrNull()?.toInt() ?: 0
+    val inGrams = DecimalUtils.parseDouble(coffeeWeightIn) ?: 0.0
     RuledRow(modifier = modifier) {
         DataCell(
             label = stringResource(R.string.label_grinder_setting),
@@ -483,7 +583,7 @@ private fun RecipeRow(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = stringResource(R.string.format_weight_grams, inGrams),
+                text = stringResource(R.string.format_weight_grams, DecimalUtils.formatWeight(inGrams)),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -492,23 +592,27 @@ private fun RecipeRow(
 }
 
 /**
- * After the shot: the yield read off the scale, adjusted in 1 g steps, with the ratio it gives.
+ * After the shot: the yield read off the scale, adjusted in 1 g steps or tapped for 0.1 g entry,
+ * with the ratio it gives.
  */
 @Composable
 private fun YieldRow(
     coffeeWeightOut: String,
     formattedBrewRatio: String?,
+    onCoffeeOutClick: () -> Unit,
     onStep: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val outGrams = coffeeWeightOut.toDoubleOrNull()?.toInt() ?: 0
+    val outGrams = DecimalUtils.parseDouble(coffeeWeightOut) ?: 0.0
     RuledRow(modifier = modifier) {
         DataCell(
             label = stringResource(R.string.label_coffee_out),
+            onClick = onCoffeeOutClick,
+            clickLabel = stringResource(R.string.dialog_adjust_coffee_out),
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = stringResource(R.string.format_weight_grams, outGrams),
+                text = stringResource(R.string.format_weight_grams, DecimalUtils.formatWeight(outGrams)),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -724,14 +828,23 @@ private fun GrinderAdjustmentBottomSheet(
     currentSetting: Float,
     minValue: Float,
     maxValue: Float,
-    stepSize: Float,
+    stepSize: Double,
     persistentRecommendation: PersistentGrindRecommendation?,
-    onSettingChange: (Float) -> Unit,
+    onSettingChange: (String) -> Unit,
     onApplyRecommendation: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState()
-    var tempSetting by remember { mutableFloatStateOf(currentSetting) }
+    var tempSetting by remember {
+        mutableFloatStateOf(
+            DecimalUtils.snapToStep(
+                value = currentSetting.toDouble(),
+                min = minValue.toDouble(),
+                max = maxValue.toDouble(),
+                stepSize = stepSize
+            ).toFloat()
+        )
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -779,7 +892,7 @@ private fun GrinderAdjustmentBottomSheet(
 
             // Current value display
             Text(
-                text = String.format("%.1f", tempSetting),
+                text = DecimalUtils.formatGrindValue(tempSetting.toDouble(), stepSize),
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -789,15 +902,23 @@ private fun GrinderAdjustmentBottomSheet(
             Spacer(modifier = Modifier.height(32.dp))
 
             // Slider
-            val steps = ((maxValue - minValue) / stepSize).toInt() - 1
+            val steps = DecimalUtils.sliderSteps(
+                min = minValue.toDouble(),
+                max = maxValue.toDouble(),
+                stepSize = stepSize
+            )
             Slider(
                 value = tempSetting,
                 onValueChange = { newValue ->
-                    // Round to 1 decimal place to avoid floating point errors
-                    tempSetting = (newValue * 10).toInt() / 10f
+                    tempSetting = DecimalUtils.snapToStep(
+                        value = newValue.toDouble(),
+                        min = minValue.toDouble(),
+                        max = maxValue.toDouble(),
+                        stepSize = stepSize
+                    ).toFloat()
                 },
                 valueRange = minValue..maxValue,
-                steps = steps.coerceAtLeast(0),
+                steps = steps,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -807,12 +928,12 @@ private fun GrinderAdjustmentBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = String.format("%.1f", minValue),
+                    text = DecimalUtils.formatGrindValue(minValue.toDouble(), stepSize),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = String.format("%.1f", maxValue),
+                    text = DecimalUtils.formatGrindValue(maxValue.toDouble(), stepSize),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -823,7 +944,9 @@ private fun GrinderAdjustmentBottomSheet(
             // Apply button
             Button(
                 onClick = {
-                    onSettingChange(tempSetting)
+                    onSettingChange(
+                        DecimalUtils.formatGrindValue(tempSetting.toDouble(), stepSize)
+                    )
                     onDismiss()
                 },
                 modifier = Modifier
@@ -841,84 +964,51 @@ private fun GrinderAdjustmentBottomSheet(
 }
 
 /**
- * Coffee In adjustment dialog.
+ * Decimal weight adjustment dialog used for Coffee In and Coffee Out (0.1 g precision).
  */
 @Composable
-private fun CoffeeInDialog(
+private fun WeightInputDialog(
+    title: String,
+    description: String,
+    fieldLabel: String,
+    tooLowRes: Int,
+    tooHighRes: Int,
     currentValue: Double,
     minValue: Float,
     maxValue: Float,
     onValueChange: (Double) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var textValue by remember { mutableStateOf(currentValue.toInt().toString()) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var textValue by remember { mutableStateOf(DecimalUtils.formatWeight(currentValue)) }
+    val parsedValue = DecimalUtils.parseDouble(textValue)
+    val errorText = weightInputErrorText(parsedValue, minValue, maxValue, tooLowRes, tooHighRes)
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = stringResource(R.string.dialog_adjust_coffee_in),
+                text = title,
                 style = MaterialTheme.typography.headlineSmall
             )
         },
         text = {
-            Column {
-                Text(
-                    text = stringResource(R.string.text_enter_coffee_in_amount),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value = textValue,
-                    onValueChange = {
-                        textValue = it
-                        // Validate input (error messages set in supporting text)
-                        val value = it.toDoubleOrNull()
-                        errorMessage = when {
-                            value == null -> "invalid"
-                            value < minValue -> "too_low"
-                            value > maxValue -> "too_high"
-                            else -> null
-                        }
-                    },
-                    label = { Text(stringResource(R.string.label_coffee_in)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    isError = errorMessage != null,
-                    supportingText = errorMessage?.let {
-                        @Composable {
-                            Text(
-                                when (it) {
-                                    "invalid" -> stringResource(R.string.validation_valid_number)
-                                    "too_low" -> stringResource(R.string.validation_coffee_in_too_low, minValue.toInt())
-                                    "too_high" -> stringResource(
-                                        R.string.validation_coffee_in_too_high,
-                                        maxValue.toInt()
-                                    )
-                                    else -> it
-                                }
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            WeightInputFields(
+                description = description,
+                fieldLabel = fieldLabel,
+                textValue = textValue,
+                errorText = errorText,
+                onTextValueChange = { textValue = it }
+            )
         },
         confirmButton = {
             Button(
                 onClick = {
-                    textValue.toDoubleOrNull()?.let { value ->
-                        if (value in minValue.toDouble()..maxValue.toDouble()) {
-                            onValueChange(value)
-                            onDismiss()
-                        }
+                    if (errorText == null && parsedValue != null) {
+                        onValueChange(DecimalUtils.roundToScale(parsedValue))
+                        onDismiss()
                     }
                 },
-                enabled = errorMessage == null && textValue.toDoubleOrNull() != null
+                enabled = errorText == null && parsedValue != null
             ) {
                 Text(stringResource(R.string.button_apply_setting))
             }
@@ -929,6 +1019,61 @@ private fun CoffeeInDialog(
             }
         }
     )
+}
+
+@Composable
+internal fun weightInputErrorText(
+    parsedValue: Double?,
+    minValue: Float,
+    maxValue: Float,
+    tooLowRes: Int,
+    tooHighRes: Int
+): String? {
+    return when {
+        parsedValue == null -> stringResource(R.string.validation_valid_number)
+        parsedValue < minValue -> stringResource(
+            tooLowRes,
+            DecimalUtils.formatWeight(minValue.toDouble())
+        )
+        parsedValue > maxValue -> stringResource(
+            tooHighRes,
+            DecimalUtils.formatWeight(maxValue.toDouble())
+        )
+        else -> null
+    }
+}
+
+@Composable
+internal fun WeightInputFields(
+    description: String,
+    fieldLabel: String,
+    textValue: String,
+    errorText: String?,
+    onTextValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = textValue,
+            onValueChange = onTextValueChange,
+            label = { Text(fieldLabel) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            isError = errorText != null,
+            supportingText = errorText?.let { message ->
+                @Composable { Text(message) }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
 
 /**
@@ -1003,7 +1148,8 @@ private fun ManualTimeDialog(
             Button(
                 onClick = {
                     textValue.toIntOrNull()?.let { value ->
-                        if (value in ValidationUtils.MANUAL_TIMER_MIN_SECONDS..ValidationUtils.MANUAL_TIMER_MAX_SECONDS) {
+                        val range = ValidationUtils.MANUAL_TIMER_MIN_SECONDS..ValidationUtils.MANUAL_TIMER_MAX_SECONDS
+                        if (value in range) {
                             onValueChange(value)
                             onDismiss()
                         }

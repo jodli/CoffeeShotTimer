@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jodli.coffeeshottimer.data.model.GrinderConfiguration
 import com.jodli.coffeeshottimer.data.repository.GrinderConfigRepository
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.util.DomainErrorTranslator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -104,7 +105,7 @@ class EquipmentSettingsViewModel @Inject constructor(
         var generalError: String? = null
         val minVal = current.scaleMin.toIntOrNull()
         val maxVal = current.scaleMax.toIntOrNull()
-        val stepSizeVal = current.stepSize.toDoubleOrNull()
+        val stepSizeVal = DecimalUtils.parseDouble(current.stepSize)
 
         if (current.scaleMin.isNotBlank() && minVal == null) minError = getValidationNumberError()
         if (current.scaleMax.isNotBlank() && maxVal == null) maxError = getValidationNumberError()
@@ -131,21 +132,26 @@ class EquipmentSettingsViewModel @Inject constructor(
         val current = _uiState.value
         val minVal = current.scaleMin.toIntOrNull()
         val maxVal = current.scaleMax.toIntOrNull()
-        val stepSizeVal = current.stepSize.toDoubleOrNull()
+        val stepSizeVal = DecimalUtils.parseDouble(current.stepSize)
 
         Log.d(
             TAG,
-            "save: Current state - scaleMin=${current.scaleMin}, scaleMax=${current.scaleMax}, stepSize=${current.stepSize}, isFormValid=${current.isFormValid}"
+            "save: Current state - scaleMin=${current.scaleMin}, scaleMax=${current.scaleMax}, " +
+                "stepSize=${current.stepSize}, isFormValid=${current.isFormValid}"
         )
         Log.d(TAG, "save: Parsed values - minVal=$minVal, maxVal=$maxVal, stepSizeVal=$stepSizeVal")
 
-        if (!current.isFormValid || minVal == null || maxVal == null || stepSizeVal == null) {
+        val parsedConfig = if (minVal != null && maxVal != null && stepSizeVal != null) {
+            GrinderConfiguration(scaleMin = minVal, scaleMax = maxVal, stepSize = stepSizeVal)
+        } else {
+            null
+        }
+        val config = parsedConfig?.takeIf { current.isFormValid }
+        if (config == null) {
             Log.e(TAG, "save: Form validation failed")
             _uiState.value = current.copy(generalError = getFixValidationErrorsMessage())
             return
         }
-
-        val config = GrinderConfiguration(scaleMin = minVal, scaleMax = maxVal, stepSize = stepSizeVal)
         Log.d(TAG, "save: Created GrinderConfiguration - $config")
 
         _uiState.value = current.copy(isLoading = true)
@@ -164,12 +170,18 @@ class EquipmentSettingsViewModel @Inject constructor(
                     },
                     onFailure = { exception ->
                         Log.e(TAG, "save: Save failed with exception", exception)
-                        _uiState.value = _uiState.value.copy(isLoading = false, generalError = getFailedToSaveConfigurationMessage())
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            generalError = getFailedToSaveConfigurationMessage()
+                        )
                     }
                 )
             } catch (exception: Exception) {
                 Log.e(TAG, "save: Unexpected exception in coroutine", exception)
-                _uiState.value = _uiState.value.copy(isLoading = false, generalError = getFailedToSaveConfigurationMessage())
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    generalError = getFailedToSaveConfigurationMessage()
+                )
             }
         }
     }

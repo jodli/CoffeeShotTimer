@@ -21,6 +21,7 @@ import com.jodli.coffeeshottimer.domain.usecase.RecordShotUseCase
 import com.jodli.coffeeshottimer.domain.usecase.RecordTasteFeedbackUseCase
 import com.jodli.coffeeshottimer.domain.usecase.ShotRecommendation
 import com.jodli.coffeeshottimer.domain.usecase.TimerMode
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.components.ValidationUtils
 import com.jodli.coffeeshottimer.ui.util.DomainErrorTranslator
 import com.jodli.coffeeshottimer.ui.util.StringResourceProvider
@@ -112,24 +113,27 @@ class ShotRecordingViewModel @Inject constructor(
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     // Grinder scale range from user configuration (with fallbacks)
-    private val _grinderScaleMin = MutableStateFlow(0.5f)
+    private val _grinderScaleMin = MutableStateFlow(DEFAULT_GRINDER_MIN)
     val grinderScaleMin: StateFlow<Float> = _grinderScaleMin.asStateFlow()
 
-    private val _grinderScaleMax = MutableStateFlow(20.0f)
+    private val _grinderScaleMax = MutableStateFlow(DEFAULT_GRINDER_MAX)
     val grinderScaleMax: StateFlow<Float> = _grinderScaleMax.asStateFlow()
 
-    private val _grinderStepSize = MutableStateFlow(0.5f)
-    val grinderStepSize: StateFlow<Float> = _grinderStepSize.asStateFlow()
+    private val _grinderStepSize = MutableStateFlow(DEFAULT_GRINDER_STEP)
+    val grinderStepSize: StateFlow<Double> = _grinderStepSize.asStateFlow()
 
     // Basket configuration for weight ranges
-    private val _basketCoffeeInMin = MutableStateFlow(5f)
+    private val _basketCoffeeInMin = MutableStateFlow(DEFAULT_BASKET_IN_MIN)
     val basketCoffeeInMin: StateFlow<Float> = _basketCoffeeInMin.asStateFlow()
 
-    private val _basketCoffeeInMax = MutableStateFlow(22f)
+    private val _basketCoffeeInMax = MutableStateFlow(DEFAULT_BASKET_IN_MAX)
     val basketCoffeeInMax: StateFlow<Float> = _basketCoffeeInMax.asStateFlow()
 
-    private val _basketCoffeeOutMin = MutableStateFlow(10f)
-    private val _basketCoffeeOutMax = MutableStateFlow(55f)
+    private val _basketCoffeeOutMin = MutableStateFlow(DEFAULT_BASKET_OUT_MIN)
+    val basketCoffeeOutMin: StateFlow<Float> = _basketCoffeeOutMin.asStateFlow()
+
+    private val _basketCoffeeOutMax = MutableStateFlow(DEFAULT_BASKET_OUT_MAX)
+    val basketCoffeeOutMax: StateFlow<Float> = _basketCoffeeOutMax.asStateFlow()
 
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
@@ -156,12 +160,15 @@ class ShotRecordingViewModel @Inject constructor(
     val lastDraftSaveTime: StateFlow<Long?> = _lastDraftSaveTime.asStateFlow()
 
     // Grind adjustment recommendation state
-    private val _grindAdjustmentRecommendation = MutableStateFlow<GrindAdjustmentRecommendation?>(null)
-    val grindAdjustmentRecommendation: StateFlow<GrindAdjustmentRecommendation?> = _grindAdjustmentRecommendation.asStateFlow()
+    private val _grindAdjustmentRecommendation =
+        MutableStateFlow<GrindAdjustmentRecommendation?>(null)
+    val grindAdjustmentRecommendation: StateFlow<GrindAdjustmentRecommendation?> =
+        _grindAdjustmentRecommendation.asStateFlow()
 
     // Persistent grind recommendation state (Epic 4)
     private val _persistentRecommendation = MutableStateFlow<PersistentGrindRecommendation?>(null)
-    val persistentRecommendation: StateFlow<PersistentGrindRecommendation?> = _persistentRecommendation.asStateFlow()
+    val persistentRecommendation: StateFlow<PersistentGrindRecommendation?> =
+        _persistentRecommendation.asStateFlow()
 
     // Timer mode state (automatic vs manual)
     private val _timerMode = MutableStateFlow(TimerMode.AUTOMATIC)
@@ -181,6 +188,17 @@ class ShotRecordingViewModel @Inject constructor(
         private const val TIMER_IS_RUNNING_KEY = "timer_is_running"
         private const val TIMER_START_TIME_KEY = "timer_start_time"
         private const val TIMER_ELAPSED_SECONDS_KEY = "timer_elapsed_seconds"
+        private const val DEFAULT_GRINDER_MIN = 0.5f
+        private const val DEFAULT_GRINDER_MAX = 20.0f
+        private const val DEFAULT_GRINDER_STEP = 0.5
+        private const val DEFAULT_BASKET_IN_MIN = 5f
+        private const val DEFAULT_BASKET_IN_MAX = 22f
+        private const val DEFAULT_BASKET_OUT_MIN = 10f
+        private const val DEFAULT_BASKET_OUT_MAX = 55f
+        private const val TIMER_POLL_INTERVAL_MS = 100L
+        private const val TIMER_SAVE_INTERVAL_MS = 1000L
+        private const val AUTO_SAVE_DRAFT_INTERVAL_MS = 30_000L
+        private const val MAX_DRAFT_AGE_MS = 24L * 60 * 60 * 1000L
     }
 
     init {
@@ -301,7 +319,7 @@ class ShotRecordingViewModel @Inject constructor(
                         if (config != null) {
                             _grinderScaleMin.value = config.scaleMin.toFloat()
                             _grinderScaleMax.value = config.scaleMax.toFloat()
-                            _grinderStepSize.value = config.stepSize.toFloat()
+                            _grinderStepSize.value = config.stepSize
                         } else {
                             // Create default config if none exists
                             val createResult = grinderConfigRepository.getOrCreateDefaultConfig()
@@ -309,24 +327,26 @@ class ShotRecordingViewModel @Inject constructor(
                                 onSuccess = { defaultConfig ->
                                     _grinderScaleMin.value = defaultConfig.scaleMin.toFloat()
                                     _grinderScaleMax.value = defaultConfig.scaleMax.toFloat()
-                                    _grinderStepSize.value = defaultConfig.stepSize.toFloat()
+                                    _grinderStepSize.value = defaultConfig.stepSize
                                 },
                                 onFailure = {
                                     // Fallback to hardcoded defaults if repository fails
-                                    val fallbackConfig = com.jodli.coffeeshottimer.data.model.GrinderConfiguration.DEFAULT_CONFIGURATION
+                                    val fallbackConfig =
+                                        com.jodli.coffeeshottimer.data.model.GrinderConfiguration.DEFAULT_CONFIGURATION
                                     _grinderScaleMin.value = fallbackConfig.scaleMin.toFloat()
                                     _grinderScaleMax.value = fallbackConfig.scaleMax.toFloat()
-                                    _grinderStepSize.value = fallbackConfig.stepSize.toFloat()
+                                    _grinderStepSize.value = fallbackConfig.stepSize
                                 }
                             )
                         }
                     },
                     onFailure = {
                         // Fallback to defaults if repository fails
-                        val fallbackConfig = com.jodli.coffeeshottimer.data.model.GrinderConfiguration.DEFAULT_CONFIGURATION
+                        val fallbackConfig =
+                            com.jodli.coffeeshottimer.data.model.GrinderConfiguration.DEFAULT_CONFIGURATION
                         _grinderScaleMin.value = fallbackConfig.scaleMin.toFloat()
                         _grinderScaleMax.value = fallbackConfig.scaleMax.toFloat()
-                        _grinderStepSize.value = fallbackConfig.stepSize.toFloat()
+                        _grinderStepSize.value = fallbackConfig.stepSize
                     }
                 )
             }
@@ -376,13 +396,13 @@ class ShotRecordingViewModel @Inject constructor(
         timerUpdateJob = viewModelScope.launch {
             var lastSaveTime = 0L
             while (isActive) {
-                delay(100L) // Update every 100ms for smooth display
+                delay(TIMER_POLL_INTERVAL_MS) // Update every 100ms for smooth display
                 if (timerState.value.isRunning) {
                     recordShotUseCase.updateTimer()
 
                     // Save timer state every second to avoid excessive SavedStateHandle writes
                     val currentTime = SystemClock.elapsedRealtime()
-                    if (currentTime - lastSaveTime >= 1000L) {
+                    if (currentTime - lastSaveTime >= TIMER_SAVE_INTERVAL_MS) {
                         saveTimerState()
                         lastSaveTime = currentTime
                     }
@@ -460,8 +480,8 @@ class ShotRecordingViewModel @Inject constructor(
             (previousBean != null && previousBean.id != beanId)
 
         if (shouldAutoFillWeights && lastShot != null) {
-            updateCoffeeWeightIn(lastShot.coffeeWeightIn.toString())
-            updateCoffeeWeightOut(lastShot.coffeeWeightOut.toString())
+            updateCoffeeWeightIn(DecimalUtils.formatWeightCanonical(lastShot.coffeeWeightIn))
+            updateCoffeeWeightOut(DecimalUtils.formatWeightCanonical(lastShot.coffeeWeightOut))
         }
     }
 
@@ -501,17 +521,19 @@ class ShotRecordingViewModel @Inject constructor(
     }
 
     /**
-     * Nudge coffee weight out by whole grams, kept inside the basket's range.
-     * Used by the -/+ buttons when reading the yield off the scale.
+     * Nudge coffee weight out by whole grams while preserving any 0.1 g fraction,
+     * kept inside the basket's range.
      */
     fun stepCoffeeWeightOut(deltaGrams: Int) {
-        val current = _coffeeWeightOut.value.replace(',', '.').toDoubleOrNull()
+        val current = DecimalUtils.parseDouble(_coffeeWeightOut.value)
             ?: _basketCoffeeOutMin.value.toDouble()
-        val next = (current + deltaGrams).coerceIn(
-            _basketCoffeeOutMin.value.toDouble(),
-            _basketCoffeeOutMax.value.toDouble()
+        val next = DecimalUtils.stepBy(
+            current = current,
+            delta = deltaGrams.toDouble(),
+            min = _basketCoffeeOutMin.value.toDouble(),
+            max = _basketCoffeeOutMax.value.toDouble()
         )
-        updateCoffeeWeightOut(next.toInt().toString())
+        updateCoffeeWeightOut(DecimalUtils.formatWeightCanonical(next))
     }
 
     /**
@@ -534,8 +556,8 @@ class ShotRecordingViewModel @Inject constructor(
      * Calculate and update brew ratio in real-time.
      */
     private fun calculateBrewRatio() {
-        val weightIn = _coffeeWeightIn.value.toDoubleOrNull()
-        val weightOut = _coffeeWeightOut.value.toDoubleOrNull()
+        val weightIn = DecimalUtils.parseDouble(_coffeeWeightIn.value)
+        val weightOut = DecimalUtils.parseDouble(_coffeeWeightOut.value)
 
         val ratio = recordShotUseCase.calculateBrewRatio(weightIn ?: 0.0, weightOut ?: 0.0)
 
@@ -643,24 +665,32 @@ class ShotRecordingViewModel @Inject constructor(
      */
     fun recordShot() {
         val bean = _selectedBean.value
-        val weightIn = _coffeeWeightIn.value.toDoubleOrNull()
-        val weightOut = _coffeeWeightOut.value.toDoubleOrNull()
+        val weightIn = DecimalUtils.parseDouble(_coffeeWeightIn.value)
+        val weightOut = DecimalUtils.parseDouble(_coffeeWeightOut.value)
         val grinder = _grinderSetting.value
         val shotNotes = _notes.value
 
-        if (bean == null || weightIn == null || weightOut == null || grinder.isBlank()) {
+        val effectiveExtractionTime = getEffectiveExtractionTime()
+        val input = if (bean != null && weightIn != null && weightOut != null) {
+            Triple(bean, DecimalUtils.roundToScale(weightIn), DecimalUtils.roundToScale(weightOut))
+        } else {
+            null
+        }
+
+        if (input == null || grinder.isBlank()) {
             _errorMessage.value = stringResourceProvider.getString(R.string.validation_fill_required)
             return
         }
 
-        // Use effective extraction time based on current mode
-        val effectiveExtractionTime = getEffectiveExtractionTime()
-
-        // Check minimum extraction time
         if (effectiveExtractionTime < ValidationUtils.MIN_EXTRACTION_TIME) {
-            _errorMessage.value = context.getString(R.string.error_extraction_time_minimum, ValidationUtils.MIN_EXTRACTION_TIME)
+            _errorMessage.value = context.getString(
+                R.string.error_extraction_time_minimum,
+                ValidationUtils.MIN_EXTRACTION_TIME
+            )
             return
         }
+
+        val (resolvedBean, resolvedWeightIn, resolvedWeightOut) = input
 
         viewModelScope.launch {
             // Epic 4: Track if user followed persistent recommendation before recording
@@ -672,9 +702,9 @@ class ShotRecordingViewModel @Inject constructor(
 
             // Validate parameters first
             val validationResult = recordShotUseCase.validateShotParameters(
-                beanId = bean.id,
-                coffeeWeightIn = weightIn,
-                coffeeWeightOut = weightOut,
+                beanId = resolvedBean.id,
+                coffeeWeightIn = resolvedWeightIn,
+                coffeeWeightOut = resolvedWeightOut,
                 extractionTimeSeconds = extractionTimeSeconds,
                 grinderSetting = grinder,
                 notes = shotNotes
@@ -687,9 +717,9 @@ class ShotRecordingViewModel @Inject constructor(
 
             // Record the shot with effective extraction time (automatic or manual)
             val result = recordShotUseCase.recordShot(
-                beanId = bean.id,
-                coffeeWeightIn = weightIn,
-                coffeeWeightOut = weightOut,
+                beanId = resolvedBean.id,
+                coffeeWeightIn = resolvedWeightIn,
+                coffeeWeightOut = resolvedWeightOut,
                 extractionTimeSeconds = extractionTimeSeconds,
                 grinderSetting = grinder,
                 notes = shotNotes
@@ -771,7 +801,7 @@ class ShotRecordingViewModel @Inject constructor(
     private fun startAutoSaveDraft() {
         autoSaveDraftJob = viewModelScope.launch {
             while (isActive) {
-                delay(30000L) // Auto-save every 30 seconds
+                delay(AUTO_SAVE_DRAFT_INTERVAL_MS) // Auto-save every 30 seconds
                 saveDraftIfNeeded()
             }
         }
@@ -835,9 +865,8 @@ class ShotRecordingViewModel @Inject constructor(
 
                     // Check if draft is not too old (e.g., within last 24 hours)
                     val draftAge = System.currentTimeMillis() - draft.timestamp
-                    val maxDraftAge = 24 * 60 * 60 * 1000L // 24 hours in milliseconds
 
-                    if (draftAge <= maxDraftAge) {
+                    if (draftAge <= MAX_DRAFT_AGE_MS) {
                         // Restore form data
                         _coffeeWeightIn.value = draft.coffeeWeightIn
                         _coffeeWeightOut.value = draft.coffeeWeightOut
@@ -980,8 +1009,8 @@ class ShotRecordingViewModel @Inject constructor(
                                 val updatedShot = com.jodli.coffeeshottimer.data.model.Shot(
                                     id = shotId,
                                     beanId = currentBean.id,
-                                    coffeeWeightIn = _coffeeWeightIn.value.toDoubleOrNull() ?: 0.0,
-                                    coffeeWeightOut = _coffeeWeightOut.value.toDoubleOrNull() ?: 0.0,
+                                    coffeeWeightIn = DecimalUtils.parseDouble(_coffeeWeightIn.value) ?: 0.0,
+                                    coffeeWeightOut = DecimalUtils.parseDouble(_coffeeWeightOut.value) ?: 0.0,
                                     extractionTimeSeconds = recordedData.extractionTimeSeconds,
                                     grinderSetting = recordedData.grinderSetting,
                                     notes = _notes.value,
@@ -1050,8 +1079,8 @@ class ShotRecordingViewModel @Inject constructor(
                                     val fallbackShot = com.jodli.coffeeshottimer.data.model.Shot(
                                         id = recordedData.shotId,
                                         beanId = currentBean.id,
-                                        coffeeWeightIn = _coffeeWeightIn.value.toDoubleOrNull() ?: 0.0,
-                                        coffeeWeightOut = _coffeeWeightOut.value.toDoubleOrNull() ?: 0.0,
+                                        coffeeWeightIn = DecimalUtils.parseDouble(_coffeeWeightIn.value) ?: 0.0,
+                                        coffeeWeightOut = DecimalUtils.parseDouble(_coffeeWeightOut.value) ?: 0.0,
                                         extractionTimeSeconds = extractionTimeSeconds,
                                         grinderSetting = grinderSetting,
                                         notes = _notes.value,
@@ -1229,17 +1258,16 @@ class ShotRecordingViewModel @Inject constructor(
         currentGrinderSetting: String,
         recommendation: PersistentGrindRecommendation?
     ): Boolean {
-        if (recommendation == null) return false
-
-        val currentSetting = currentGrinderSetting.toDoubleOrNull() ?: return false
-        val recommendedSetting = recommendation.suggestedGrindSetting.toDoubleOrNull() ?: return false
-
-        // Define tolerance for "following" the recommendation
-        // Allow ±0.5 step size difference to account for user adjustments
-        val tolerance = _grinderStepSize.value // Use the actual step size from configuration
-        val difference = kotlin.math.abs(currentSetting - recommendedSetting)
-
-        return difference <= tolerance
+        val currentSetting = DecimalUtils.parseDouble(currentGrinderSetting)
+        val recommendedSetting = recommendation?.let {
+            DecimalUtils.parseDouble(it.suggestedGrindSetting)
+        }
+        return if (currentSetting != null && recommendedSetting != null) {
+            val tolerance = _grinderStepSize.value
+            kotlin.math.abs(currentSetting - recommendedSetting) <= tolerance
+        } else {
+            false
+        }
     }
 
     /**

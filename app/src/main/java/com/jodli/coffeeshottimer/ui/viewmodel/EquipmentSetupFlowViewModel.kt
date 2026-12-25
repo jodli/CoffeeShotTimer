@@ -9,6 +9,7 @@ import com.jodli.coffeeshottimer.data.onboarding.OnboardingManager
 import com.jodli.coffeeshottimer.data.repository.BasketConfigRepository
 import com.jodli.coffeeshottimer.data.repository.GrinderConfigRepository
 import com.jodli.coffeeshottimer.data.repository.RepositoryException
+import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.equipment.EquipmentSetupStep
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,24 +45,16 @@ class EquipmentSetupFlowViewModel @Inject constructor(
         val currentState = _uiState.value
         val nextStep = when (currentState.currentStep) {
             EquipmentSetupStep.WELCOME -> EquipmentSetupStep.GRINDER_SETUP
-            EquipmentSetupStep.GRINDER_SETUP -> {
-                if (validateGrinder()) {
-                    EquipmentSetupStep.BASKET_SETUP
-                } else {
-                    return // Don't navigate if validation fails
-                }
-            }
-            EquipmentSetupStep.BASKET_SETUP -> {
-                if (validateBasket()) {
-                    EquipmentSetupStep.SUMMARY
-                } else {
-                    return // Don't navigate if validation fails
-                }
-            }
-            EquipmentSetupStep.SUMMARY -> return // Can't go forward from summary
+            EquipmentSetupStep.GRINDER_SETUP ->
+                EquipmentSetupStep.BASKET_SETUP.takeIf { validateGrinder() }
+            EquipmentSetupStep.BASKET_SETUP ->
+                EquipmentSetupStep.SUMMARY.takeIf { validateBasket() }
+            EquipmentSetupStep.SUMMARY -> null
         }
 
-        _uiState.value = currentState.copy(currentStep = nextStep)
+        if (nextStep != null) {
+            _uiState.value = currentState.copy(currentStep = nextStep)
+        }
     }
 
     /**
@@ -131,7 +124,7 @@ class EquipmentSetupFlowViewModel @Inject constructor(
         val currentState = _uiState.value
         val minValue = currentState.grinderScaleMin.toIntOrNull()
         val maxValue = currentState.grinderScaleMax.toIntOrNull()
-        val stepSizeValue = currentState.grinderStepSize.toDoubleOrNull()
+        val stepSizeValue = DecimalUtils.parseDouble(currentState.grinderStepSize)
 
         var minError: String? = null
         var maxError: String? = null
@@ -249,14 +242,8 @@ class EquipmentSetupFlowViewModel @Inject constructor(
         }
 
         var isValid = false
-        if (inMin != null && inMax != null && outMin != null && outMax != null) {
-            val config = BasketConfiguration(
-                coffeeInMin = inMin,
-                coffeeInMax = inMax,
-                coffeeOutMin = outMin,
-                coffeeOutMax = outMax,
-                isActive = true
-            )
+        val config = buildBasketConfiguration(inMin, inMax, outMin, outMax)
+        if (config != null) {
             val validation = config.validate()
             if (!validation.isValid) {
                 generalError = validation.errors.firstOrNull()
@@ -284,18 +271,19 @@ class EquipmentSetupFlowViewModel @Inject constructor(
         val currentState = _uiState.value
 
         // Parse all values
-        val grinderMin = currentState.grinderScaleMin.toIntOrNull()
-        val grinderMax = currentState.grinderScaleMax.toIntOrNull()
-        val grinderStepSize = currentState.grinderStepSize.toDoubleOrNull()
-        val coffeeInMin = currentState.coffeeInMin.toIntOrNull()?.toFloat()
-        val coffeeInMax = currentState.coffeeInMax.toIntOrNull()?.toFloat()
-        val coffeeOutMin = currentState.coffeeOutMin.toIntOrNull()?.toFloat()
-        val coffeeOutMax = currentState.coffeeOutMax.toIntOrNull()?.toFloat()
+        val grinderConfig = buildGrinderConfiguration(
+            min = currentState.grinderScaleMin.toIntOrNull(),
+            max = currentState.grinderScaleMax.toIntOrNull(),
+            stepSize = DecimalUtils.parseDouble(currentState.grinderStepSize)
+        )
+        val basketConfig = buildBasketConfiguration(
+            inMin = currentState.coffeeInMin.toIntOrNull()?.toFloat(),
+            inMax = currentState.coffeeInMax.toIntOrNull()?.toFloat(),
+            outMin = currentState.coffeeOutMin.toIntOrNull()?.toFloat(),
+            outMax = currentState.coffeeOutMax.toIntOrNull()?.toFloat()
+        )
 
-        if (grinderMin == null || grinderMax == null || grinderStepSize == null ||
-            coffeeInMin == null || coffeeInMax == null ||
-            coffeeOutMin == null || coffeeOutMax == null
-        ) {
+        if (grinderConfig == null || basketConfig == null) {
             onError("Please complete all configuration fields")
             return
         }
@@ -305,24 +293,11 @@ class EquipmentSetupFlowViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 // Save grinder configuration
-                val grinderConfig = GrinderConfiguration(
-                    scaleMin = grinderMin,
-                    scaleMax = grinderMax,
-                    stepSize = grinderStepSize
-                )
                 val grinderResult = grinderConfigRepository.saveConfig(grinderConfig)
 
                 grinderResult.fold(
                     onSuccess = {
                         // Save basket configuration
-                        val basketConfig = BasketConfiguration(
-                            coffeeInMin = coffeeInMin,
-                            coffeeInMax = coffeeInMax,
-                            coffeeOutMin = coffeeOutMin,
-                            coffeeOutMax = coffeeOutMax,
-                            isActive = true
-                        )
-
                         val basketResult = basketConfigRepository.saveConfig(basketConfig)
 
                         basketResult.fold(
@@ -514,3 +489,36 @@ data class EquipmentSetupFlowUiState(
     val isLoading: Boolean = false,
     val error: String? = null
 )
+
+private fun buildGrinderConfiguration(
+    min: Int?,
+    max: Int?,
+    stepSize: Double?
+): GrinderConfiguration? {
+    return if (min != null && max != null && stepSize != null) {
+        GrinderConfiguration(scaleMin = min, scaleMax = max, stepSize = stepSize)
+    } else {
+        null
+    }
+}
+
+private fun buildBasketConfiguration(
+    inMin: Float?,
+    inMax: Float?,
+    outMin: Float?,
+    outMax: Float?
+): BasketConfiguration? {
+    val inRange = if (inMin != null && inMax != null) inMin to inMax else null
+    val outRange = if (outMin != null && outMax != null) outMin to outMax else null
+    return if (inRange != null && outRange != null) {
+        BasketConfiguration(
+            coffeeInMin = inRange.first,
+            coffeeInMax = inRange.second,
+            coffeeOutMin = outRange.first,
+            coffeeOutMax = outRange.second,
+            isActive = true
+        )
+    } else {
+        null
+    }
+}
