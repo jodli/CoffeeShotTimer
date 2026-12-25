@@ -457,7 +457,14 @@
     <string name="title_equipment_settings">Impostazioni macinacaffè</string>
     <string name="title_basket_settings">Impostazioni filtro</string>
     <string name="label_equipment">Attrezzatura</string>
+    <string name="label_preferences">Preferenze</string>
     <string name="label_app">App</string>
+    <string name="pref_timer_vibration_title">Vibrazione zona target</string>
+    <string name="pref_timer_vibration_description">Vibra a 25 s e 30 s durante l\'estrazione</string>
+    <string name="pref_timer_sound_title">Suono zona target</string>
+    <string name="pref_timer_sound_description">Segnale acustico a 25 s e 30 s</string>
+    <string name="cd_pref_timer_vibration_toggle">Vibrazione zona target a 25 e 30 secondi</string>
+    <string name="cd_pref_timer_sound_toggle">Suono zona target a 25 e 30 secondi</string>
     <string name="format_grinder_summary">%1$d–%2$d · passo %3$s</string>
     <string name="format_basket_summary">%1$d–%2$d g in · %3$d–%4$d g out</string>
     <string name="text_grinder_scale_range">Scala del macinacaffè</string>

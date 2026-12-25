@@ -43,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -284,6 +285,12 @@ internal fun RecordShotScreenContent(
     onSave: () -> Unit
 ) {
     val view = LocalView.current
+    DisposableEffect(view, timerState.isRunning) {
+        view.keepScreenOn = timerState.isRunning
+        onDispose {
+            view.keepScreenOn = false
+        }
+    }
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     fun withHaptic(feedback: Int, action: () -> Unit): () -> Unit = {
         view.performHapticFeedback(feedback)
