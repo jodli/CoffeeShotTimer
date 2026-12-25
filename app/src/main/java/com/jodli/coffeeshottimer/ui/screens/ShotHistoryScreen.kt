@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,9 +63,9 @@ import com.jodli.coffeeshottimer.ui.components.TasteMark
 import com.jodli.coffeeshottimer.ui.components.analytics.AnalysisFiguresRow
 import com.jodli.coffeeshottimer.ui.components.analytics.CoachingSection
 import com.jodli.coffeeshottimer.ui.components.analytics.GrinderSettingsTable
-import com.jodli.coffeeshottimer.ui.components.analytics.QualityTrendSection
 import com.jodli.coffeeshottimer.ui.components.analytics.ShotChartSection
-import com.jodli.coffeeshottimer.ui.components.analytics.TrendDataPoint
+import com.jodli.coffeeshottimer.ui.components.analytics.TrendMetric
+import com.jodli.coffeeshottimer.ui.components.analytics.TrendSection
 import com.jodli.coffeeshottimer.ui.theme.LocalIsLandscape
 import com.jodli.coffeeshottimer.ui.theme.LocalSpacing
 import com.jodli.coffeeshottimer.ui.theme.extractionZone
@@ -148,6 +149,8 @@ internal fun ShotHistoryLayout(
     contentPadding: Dp,
     modifier: Modifier = Modifier
 ) {
+    var selectedTrendMetric by rememberSaveable { mutableStateOf(TrendMetric.SCORE) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -203,6 +206,8 @@ internal fun ShotHistoryLayout(
                 ShotAnalysisView(
                     uiState = uiState,
                     currentFilter = currentFilter,
+                    selectedTrendMetric = selectedTrendMetric,
+                    onSelectTrendMetric = { selectedTrendMetric = it },
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -453,6 +458,8 @@ private fun LedgerFigure(width: Dp, content: @Composable () -> Unit) {
 private fun ShotAnalysisView(
     uiState: ShotHistoryUiState,
     currentFilter: ShotHistoryFilter,
+    selectedTrendMetric: TrendMetric,
+    onSelectTrendMetric: (TrendMetric) -> Unit,
     modifier: Modifier = Modifier
 ) {
     when {
@@ -471,11 +478,7 @@ private fun ShotAnalysisView(
             }
         }
         else -> {
-            val trendPoints = uiState.shots.mapNotNull { shot ->
-                uiState.qualityScores[shot.id]?.let { score ->
-                    TrendDataPoint(date = shot.timestamp.toLocalDate(), score = score)
-                }
-            }
+            val chronologicalShots = uiState.analysisShots
 
             if (LocalIsLandscape.current) {
                 val landscapeSpacing = LocalSpacing.current.landscapeSpacing()
@@ -487,13 +490,19 @@ private fun ShotAnalysisView(
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
                     ) {
-                        chartItems(uiState, currentFilter)
+                        chartItems(uiState, chronologicalShots, currentFilter)
                     }
                     LazyColumn(
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
                     ) {
-                        figuresItems(uiState, trendPoints)
+                        figuresItems(
+                            uiState = uiState,
+                            chronologicalShots = chronologicalShots,
+                            currentFilter = currentFilter,
+                            selectedTrendMetric = selectedTrendMetric,
+                            onSelectTrendMetric = onSelectTrendMetric
+                        )
                     }
                 }
             } else {
@@ -501,31 +510,51 @@ private fun ShotAnalysisView(
                     modifier = modifier,
                     contentPadding = PaddingValues(bottom = LocalSpacing.current.large)
                 ) {
-                    chartItems(uiState, currentFilter)
-                    figuresItems(uiState, trendPoints)
+                    chartItems(uiState, chronologicalShots, currentFilter)
+                    figuresItems(
+                        uiState = uiState,
+                        chronologicalShots = chronologicalShots,
+                        currentFilter = currentFilter,
+                        selectedTrendMetric = selectedTrendMetric,
+                        onSelectTrendMetric = onSelectTrendMetric
+                    )
                 }
             }
         }
     }
 }
 
-private fun LazyListScope.chartItems(uiState: ShotHistoryUiState, currentFilter: ShotHistoryFilter) {
+private fun LazyListScope.chartItems(
+    uiState: ShotHistoryUiState,
+    chronologicalShots: List<Shot>,
+    currentFilter: ShotHistoryFilter
+) {
     item { CoachingSection(insights = uiState.coachingInsights) }
     item {
         ShotChartSection(
-            shots = uiState.shots,
+            shots = chronologicalShots,
             connect = currentFilter.beanId != null,
             modifier = Modifier.fillMaxWidth()
         )
     }
 }
 
-private fun LazyListScope.figuresItems(uiState: ShotHistoryUiState, trendPoints: List<TrendDataPoint>) {
+private fun LazyListScope.figuresItems(
+    uiState: ShotHistoryUiState,
+    chronologicalShots: List<Shot>,
+    currentFilter: ShotHistoryFilter,
+    selectedTrendMetric: TrendMetric,
+    onSelectTrendMetric: (TrendMetric) -> Unit
+) {
     item { AnalysisFigures(uiState) }
     item {
-        QualityTrendSection(
+        TrendSection(
             trends = uiState.shotTrends,
-            points = trendPoints,
+            shots = chronologicalShots,
+            qualityScores = uiState.qualityScores,
+            showGrindMetric = currentFilter.beanId != null,
+            selectedMetric = selectedTrendMetric,
+            onSelectMetric = onSelectTrendMetric,
             modifier = Modifier.fillMaxWidth()
         )
     }

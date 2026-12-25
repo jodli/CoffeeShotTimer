@@ -4,31 +4,34 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jodli.coffeeshottimer.R
 import com.jodli.coffeeshottimer.data.model.Bean
+import com.jodli.coffeeshottimer.data.model.PaginatedResult
 import com.jodli.coffeeshottimer.data.model.PaginationConfig
 import com.jodli.coffeeshottimer.data.model.Shot
 import com.jodli.coffeeshottimer.data.util.MemoryOptimizer
+import com.jodli.coffeeshottimer.domain.usecase.AggregateQualityAnalysis
 import com.jodli.coffeeshottimer.domain.usecase.BrewRatioAnalysis
 import com.jodli.coffeeshottimer.domain.usecase.ExtractionTimeAnalysis
 import com.jodli.coffeeshottimer.domain.usecase.GetActiveBeansUseCase
 import com.jodli.coffeeshottimer.domain.usecase.GetShotHistoryUseCase
+import com.jodli.coffeeshottimer.domain.usecase.GetShotQualityAnalysisUseCase
 import com.jodli.coffeeshottimer.domain.usecase.GetShotStatisticsUseCase
 import com.jodli.coffeeshottimer.domain.usecase.GrinderSettingAnalysis
 import com.jodli.coffeeshottimer.domain.usecase.OverallStatistics
 import com.jodli.coffeeshottimer.domain.usecase.ShotHistoryFilter
 import com.jodli.coffeeshottimer.domain.usecase.ShotTrends
-import com.jodli.coffeeshottimer.ui.util.BeanStatus
-import com.jodli.coffeeshottimer.ui.util.BeanStatusConstants
 import com.jodli.coffeeshottimer.ui.util.DomainErrorTranslator
 import com.jodli.coffeeshottimer.ui.util.StringResourceProvider
-import com.jodli.coffeeshottimer.ui.util.calculateBeanStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.LocalTime
 import javax.inject.Inject
 
 /**
@@ -40,11 +43,16 @@ class ShotHistoryViewModel @Inject constructor(
     private val getShotHistoryUseCase: GetShotHistoryUseCase,
     private val getActiveBeansUseCase: GetActiveBeansUseCase,
     private val getShotStatisticsUseCase: GetShotStatisticsUseCase,
-    private val getShotQualityAnalysisUseCase: com.jodli.coffeeshottimer.domain.usecase.GetShotQualityAnalysisUseCase,
+    private val getShotQualityAnalysisUseCase: GetShotQualityAnalysisUseCase,
     private val memoryOptimizer: MemoryOptimizer,
     private val stringResourceProvider: StringResourceProvider,
     private val domainErrorTranslator: DomainErrorTranslator
 ) : ViewModel() {
+
+    private val insightsCalculator = ShotHistoryInsightsCalculator(
+        getShotQualityAnalysisUseCase = getShotQualityAnalysisUseCase,
+        stringResourceProvider = stringResourceProvider
+    )
 
     private val _uiState = MutableStateFlow(ShotHistoryUiState())
     val uiState: StateFlow<ShotHistoryUiState> = _uiState.asStateFlow()
@@ -56,30 +64,38 @@ class ShotHistoryViewModel @Inject constructor(
     private var currentPaginationConfig = PaginationConfig()
     private var isLoadingMore = false
     private var hasMoreData = true
+    private var reactiveCollectionJob: Job? = null
+    private var analysisJob: Job? = null
 
     companion object {
         private const val COMPONENT_ID = "ShotHistoryViewModel"
-
-        // Coaching insights thresholds
-        private const val MIN_SHOTS_FOR_TREND = 3
-        private const val MAX_RECENT_SHOTS = 5
-
-        // Consistency milestone thresholds
-        private const val CONSISTENCY_MILESTONE_TEN = 10
-        private const val CONSISTENCY_MILESTONE_INTERVAL = 5
+        private const val TREND_WINDOW_DAYS = 30
+        private const val MAX_CACHED_SHOTS = 200
+        private const val TRIMMED_SHOT_COUNT = 100
     }
 
     init {
-        // Load beans for filtering (this doesn't set loading state)
         loadAvailableBeans()
 
         // Per-shot quality scores computed against each shot's whole bean
         // history — the same context Shot Details uses.
         observeQualityScores()
 
-        // Schedule memory cleanup
         memoryOptimizer.scheduleMemoryCleanup(COMPONENT_ID) {
-            performMemoryCleanup()
+            if (!_uiState.value.showAnalysis) {
+                clearAnalysisMetrics()
+            }
+
+            val currentShots = _uiState.value.shots
+            if (currentShots.size > MAX_CACHED_SHOTS) {
+                val trimmedShots = currentShots.take(TRIMMED_SHOT_COUNT)
+                _uiState.value = _uiState.value.copy(shots = trimmedShots)
+                currentPaginationConfig = PaginationConfig()
+                isLoadingMore = false
+                hasMoreData = true
+            }
+
+            memoryOptimizer.performMemoryCleanup()
         }
     }
 
@@ -105,7 +121,6 @@ class ShotHistoryViewModel @Inject constructor(
 
     private fun loadAvailableBeans() {
         viewModelScope.launch {
-            // Load beans for filtering
             getActiveBeansUseCase.execute()
                 .catch { error ->
                     _uiState.value = _uiState.value.copy(
@@ -127,43 +142,52 @@ class ShotHistoryViewModel @Inject constructor(
         }
     }
 
+    private suspend fun loadPage(
+        filter: ShotHistoryFilter,
+        config: PaginationConfig
+    ): Result<PaginatedResult<Shot>> = if (filter.hasFilters()) {
+        getShotHistoryUseCase.getFilteredShotsPaginated(
+            beanId = filter.beanId,
+            startDate = filter.startDate,
+            endDate = filter.endDate,
+            paginationConfig = config
+        )
+    } else {
+        getShotHistoryUseCase.getShotsPaginated(config)
+    }
+
+    private fun shotsFlow(filter: ShotHistoryFilter): Flow<Result<List<Shot>>> =
+        if (filter.hasFilters()) {
+            getShotHistoryUseCase.getFilteredShots(filter)
+        } else {
+            getShotHistoryUseCase.getAllShots()
+        }
+
     private fun loadShotHistory() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            resetPagination()
+            currentPaginationConfig = PaginationConfig()
+            hasMoreData = true
+            isLoadingMore = false
 
             try {
                 val filter = _currentFilter.value
-                val result = if (filter.hasFilters()) {
-                    getShotHistoryUseCase.getFilteredShotsPaginated(
-                        beanId = filter.beanId,
-                        startDate = filter.startDate,
-                        endDate = filter.endDate,
-                        paginationConfig = currentPaginationConfig
-                    )
-                } else {
-                    getShotHistoryUseCase.getShotsPaginated(currentPaginationConfig)
-                }
-
-                result.fold(
-                    onSuccess = { paginatedResult ->
-                        val insights = calculateCoachingInsights(paginatedResult.items, _currentFilter.value.beanId)
-                        _uiState.value = _uiState.value.copy(
-                            isLoading = false,
-                            shots = paginatedResult.items,
-                            error = null,
-                            hasMorePages = paginatedResult.hasNextPage,
-                            coachingInsights = insights
-                        )
-                        hasMoreData = paginatedResult.hasNextPage
-                    },
-                    onFailure = { error ->
-                        _uiState.value = _uiState.value.copy(
-                            isLoading = false,
-                            error = domainErrorTranslator.translateError(error)
-                        )
-                    }
+                val paginatedResult = loadPage(filter, currentPaginationConfig).getOrThrow()
+                val insights = insightsCalculator.calculateCoachingInsights(
+                    shots = paginatedResult.items,
+                    beanId = filter.beanId,
+                    beanName = filter.beanId?.let(::getBeanName)
                 )
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    shots = paginatedResult.items,
+                    error = null,
+                    hasMorePages = paginatedResult.hasNextPage,
+                    coachingInsights = insights
+                )
+                hasMoreData = paginatedResult.hasNextPage
+            } catch (e: CancellationException) {
+                throw e
             } catch (exception: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
@@ -175,41 +199,62 @@ class ShotHistoryViewModel @Inject constructor(
 
     /**
      * Start reactive collection of shot history updates for real-time updates
+     * and full chronological history for trend charts.
      */
     private fun startReactiveShotHistoryCollection() {
-        viewModelScope.launch {
-            try {
-                val filter = _currentFilter.value
-                val flow = if (filter.hasFilters()) {
-                    getShotHistoryUseCase.getFilteredShots(filter)
-                } else {
-                    getShotHistoryUseCase.getAllShots()
+        reactiveCollectionJob?.cancel()
+        reactiveCollectionJob = viewModelScope.launch {
+            val filter = _currentFilter.value
+            shotsFlow(filter)
+                .map { result ->
+                    result.map { shots ->
+                        val chronologicalShots = shots.sortedBy { it.timestamp }
+                        val currentPageSize =
+                            (currentPaginationConfig.page + 1) * currentPaginationConfig.pageSize
+                        val paginatedShots = shots.take(currentPageSize)
+                        val hasMore = shots.size > paginatedShots.size
+                        val insights = insightsCalculator.calculateCoachingInsights(
+                            shots = paginatedShots,
+                            beanId = filter.beanId,
+                            beanName = filter.beanId?.let(::getBeanName)
+                        )
+                        ReactiveShotUpdate(
+                            paginatedShots = paginatedShots,
+                            chronologicalShots = chronologicalShots,
+                            hasMore = hasMore,
+                            insights = insights
+                        )
+                    }
                 }
-
-                flow.collect { result ->
+                .catch { error ->
+                    if (!_uiState.value.isLoading) {
+                        _uiState.value = _uiState.value.copy(
+                            error = stringResourceProvider.getString(
+                                R.string.error_failed_to_load_shot_history,
+                                error.message ?: ""
+                            )
+                        )
+                    }
+                }
+                .collect { result ->
                     result.fold(
-                        onSuccess = { shots ->
-                            // Only update if we're not in a loading state (to avoid conflicts with manual refresh)
+                        onSuccess = { update ->
                             if (!_uiState.value.isLoading) {
-                                // Apply current pagination to the reactive results
-                                val currentPageSize = (currentPaginationConfig.page + 1) * currentPaginationConfig.pageSize
-                                val paginatedShots = shots.take(currentPageSize)
-                                val hasMore = shots.size > paginatedShots.size
-
-                                // Calculate coaching insights for reactive updates
-                                val insights = calculateCoachingInsights(paginatedShots, _currentFilter.value.beanId)
-
                                 _uiState.value = _uiState.value.copy(
-                                    shots = paginatedShots,
-                                    hasMorePages = hasMore,
+                                    shots = update.paginatedShots,
+                                    analysisShots = update.chronologicalShots,
+                                    hasMorePages = update.hasMore,
                                     error = null,
-                                    coachingInsights = insights
+                                    coachingInsights = update.insights
                                 )
-                                hasMoreData = hasMore
+                                hasMoreData = update.hasMore
+                            } else {
+                                _uiState.value = _uiState.value.copy(
+                                    analysisShots = update.chronologicalShots
+                                )
                             }
                         },
                         onFailure = { error ->
-                            // Only update error if we're not in a loading state
                             if (!_uiState.value.isLoading) {
                                 _uiState.value = _uiState.value.copy(
                                     error = domainErrorTranslator.translateError(error)
@@ -218,23 +263,14 @@ class ShotHistoryViewModel @Inject constructor(
                         }
                     )
                 }
-            } catch (exception: Exception) {
-                // Only update error if we're not in a loading state
-                if (!_uiState.value.isLoading) {
-                    _uiState.value = _uiState.value.copy(
-                        error = stringResourceProvider.getString(R.string.error_failed_to_load_shot_history, exception.message ?: "")
-                    )
-                }
-            }
         }
     }
 
     fun applyFilter(filter: ShotHistoryFilter) {
         _currentFilter.value = filter
+        clearAnalysisMetrics()
         loadShotHistory()
-        // Restart reactive collection with new filter
         startReactiveShotHistoryCollection()
-        // Refresh analysis if currently showing to reflect new filter
         if (_uiState.value.showAnalysis) {
             loadAnalysisData()
         }
@@ -242,49 +278,24 @@ class ShotHistoryViewModel @Inject constructor(
 
     fun clearFilters() {
         _currentFilter.value = ShotHistoryFilter()
+        clearAnalysisMetrics()
         loadShotHistory()
-        // Restart reactive collection without filters
         startReactiveShotHistoryCollection()
-        // Refresh analysis if currently showing to reflect cleared filters
         if (_uiState.value.showAnalysis) {
             loadAnalysisData()
         }
     }
 
-    fun setDateRangeFilter(startDate: LocalDate?, endDate: LocalDate?) {
-        val startDateTime = startDate?.atStartOfDay()
-        val endDateTime = endDate?.atTime(LocalTime.MAX)
-
-        _currentFilter.value = _currentFilter.value.copy(
-            startDate = startDateTime,
-            endDate = endDateTime
+    private fun clearAnalysisMetrics() {
+        analysisJob?.cancel()
+        _uiState.value = _uiState.value.copy(
+            overallStatistics = null,
+            shotTrends = null,
+            brewRatioAnalysis = null,
+            extractionTimeAnalysis = null,
+            grinderSettingAnalysis = null,
+            aggregateQualityAnalysis = null
         )
-        loadShotHistory()
-        startReactiveShotHistoryCollection()
-    }
-
-    fun setBeanFilter(beanId: String?) {
-        _currentFilter.value = _currentFilter.value.copy(beanId = beanId)
-        loadShotHistory()
-        startReactiveShotHistoryCollection()
-    }
-
-    fun toggleOptimalExtractionTimeFilter() {
-        val current = _currentFilter.value.onlyOptimalExtractionTime
-        _currentFilter.value = _currentFilter.value.copy(
-            onlyOptimalExtractionTime = if (current == true) null else true
-        )
-        loadShotHistory()
-        startReactiveShotHistoryCollection()
-    }
-
-    fun toggleTypicalBrewRatioFilter() {
-        val current = _currentFilter.value.onlyTypicalBrewRatio
-        _currentFilter.value = _currentFilter.value.copy(
-            onlyTypicalBrewRatio = if (current == true) null else true
-        )
-        loadShotHistory()
-        startReactiveShotHistoryCollection()
     }
 
     fun refreshData() {
@@ -292,11 +303,7 @@ class ShotHistoryViewModel @Inject constructor(
         startReactiveShotHistoryCollection()
     }
 
-    /**
-     * Refresh data when screen resumes - optimized for reactive updates
-     */
     fun refreshOnResume() {
-        // Start reactive collection if not already started
         if (_uiState.value.shots.isEmpty() && _uiState.value.error == null && !_uiState.value.isLoading) {
             loadShotHistory()
             startReactiveShotHistoryCollection()
@@ -304,8 +311,6 @@ class ShotHistoryViewModel @Inject constructor(
     }
 
     fun getBeanName(beanId: String): String {
-        // If the bean isn't in availableBeans (which lists active beans), it may be inactive.
-        // Show a friendly placeholder instead of a generic error.
         return _uiState.value.availableBeans.find { it.id == beanId }?.name
             ?: stringResourceProvider.getString(R.string.text_inactive_bean)
     }
@@ -314,47 +319,50 @@ class ShotHistoryViewModel @Inject constructor(
         val currentShowAnalysis = _uiState.value.showAnalysis
         _uiState.value = _uiState.value.copy(showAnalysis = !currentShowAnalysis)
 
-        if (!currentShowAnalysis && !_uiState.value.hasAnalysisData) {
-            loadAnalysisData()
+        if (!currentShowAnalysis) {
+            if (reactiveCollectionJob?.isActive != true) {
+                startReactiveShotHistoryCollection()
+            }
+            if (!_uiState.value.hasAnalysisData) {
+                loadAnalysisData()
+            }
         }
     }
 
     private fun loadAnalysisData() {
-        viewModelScope.launch {
+        analysisJob?.cancel()
+        analysisJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(analysisLoading = true)
 
             try {
-                val currentBeanId = _currentFilter.value.beanId
+                val filter = _currentFilter.value
+                val currentBeanId = filter.beanId
 
-                // Load overall statistics (always global)
-                val overallStatsResult = getShotStatisticsUseCase.getOverallStatistics()
-                val overallStats = overallStatsResult.getOrNull()
-
-                // Load shot trends (filtered by bean if selected, last 30 days)
-                val trendsResult =
-                    getShotStatisticsUseCase.getShotTrends(beanId = currentBeanId, days = 30)
-                val trends = trendsResult.getOrNull()
-
-                // Load brew ratio analysis (filtered by bean if selected)
-                val brewRatioResult =
-                    getShotStatisticsUseCase.getBrewRatioAnalysis(beanId = currentBeanId)
-                val brewRatioAnalysis = brewRatioResult.getOrNull()
-
-                // Load extraction time analysis (filtered by bean if selected)
-                val extractionTimeResult =
-                    getShotStatisticsUseCase.getExtractionTimeAnalysis(beanId = currentBeanId)
-                val extractionTimeAnalysis = extractionTimeResult.getOrNull()
-
-                // Load grinder setting analysis (only for specific bean)
-                val grinderAnalysisResult = if (currentBeanId != null) {
-                    getShotStatisticsUseCase.getGrinderSettingAnalysis(currentBeanId)
+                val overallStats = getShotStatisticsUseCase.getOverallStatistics().getOrNull()
+                val trends = getShotStatisticsUseCase
+                    .getShotTrends(beanId = currentBeanId, days = TREND_WINDOW_DAYS)
+                    .getOrNull()
+                val brewRatioAnalysis = getShotStatisticsUseCase
+                    .getBrewRatioAnalysis(beanId = currentBeanId)
+                    .getOrNull()
+                val extractionTimeAnalysis = getShotStatisticsUseCase
+                    .getExtractionTimeAnalysis(beanId = currentBeanId)
+                    .getOrNull()
+                val grinderAnalysis = if (currentBeanId != null) {
+                    getShotStatisticsUseCase.getGrinderSettingAnalysis(currentBeanId).getOrNull()
                 } else {
-                    Result.success(null)
+                    null
                 }
-                val grinderAnalysis = grinderAnalysisResult.getOrNull()
 
-                // Load aggregate quality analysis (Epic 5)
-                loadAggregateQualityAnalysis()
+                val filteredShots = shotsFlow(filter).firstOrNull()?.getOrNull().orEmpty()
+                val aggregateAnalysis = if (filteredShots.isEmpty()) {
+                    null
+                } else {
+                    getShotQualityAnalysisUseCase.calculateAggregateQualityAnalysis(
+                        shots = filteredShots,
+                        allShots = filteredShots
+                    )
+                }
 
                 _uiState.value = _uiState.value.copy(
                     analysisLoading = false,
@@ -362,41 +370,21 @@ class ShotHistoryViewModel @Inject constructor(
                     shotTrends = trends,
                     brewRatioAnalysis = brewRatioAnalysis,
                     extractionTimeAnalysis = extractionTimeAnalysis,
-                    grinderSettingAnalysis = grinderAnalysis
+                    grinderSettingAnalysis = grinderAnalysis,
+                    aggregateQualityAnalysis = aggregateAnalysis
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (exception: Exception) {
                 _uiState.value = _uiState.value.copy(
                     analysisLoading = false,
-                    error = stringResourceProvider.getString(R.string.error_failed_to_load_analysis, exception.message ?: "")
+                    error = stringResourceProvider.getString(
+                        R.string.error_failed_to_load_analysis,
+                        exception.message ?: ""
+                    )
                 )
             }
         }
-    }
-
-    fun refreshAnalysis() {
-        if (_uiState.value.showAnalysis) {
-            loadAnalysisData()
-        }
-    }
-
-    /**
-     * Load aggregate quality analysis for the current shots.
-     * Calculates quality metrics, trends, and distribution for visual dashboard.
-     */
-    private suspend fun loadAggregateQualityAnalysis() {
-        val shots = _uiState.value.shots
-        if (shots.isEmpty()) {
-            _uiState.value = _uiState.value.copy(aggregateQualityAnalysis = null)
-            return
-        }
-
-        // Use current shots as context for quality calculation
-        val aggregateAnalysis = getShotQualityAnalysisUseCase.calculateAggregateQualityAnalysis(
-            shots = shots,
-            allShots = shots
-        )
-
-        _uiState.value = _uiState.value.copy(aggregateQualityAnalysis = aggregateAnalysis)
     }
 
     fun loadMore() {
@@ -407,53 +395,41 @@ class ShotHistoryViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(isLoadingMore = true)
 
             try {
-                // Increment page for next request
                 currentPaginationConfig = currentPaginationConfig.copy(
                     page = currentPaginationConfig.page + 1
                 )
 
-                val filter = _currentFilter.value
-                val result = if (filter.hasFilters()) {
-                    getShotHistoryUseCase.getFilteredShotsPaginated(
-                        beanId = filter.beanId,
-                        startDate = filter.startDate,
-                        endDate = filter.endDate,
-                        paginationConfig = currentPaginationConfig
-                    )
-                } else {
-                    getShotHistoryUseCase.getShotsPaginated(currentPaginationConfig)
-                }
-
-                result.fold(
-                    onSuccess = { paginatedResult ->
-                        val currentShots = _uiState.value.shots
-                        val newShots = currentShots + paginatedResult.items
-
+                loadPage(_currentFilter.value, currentPaginationConfig).fold(
+                    onSuccess = { page ->
+                        val newShots = _uiState.value.shots + page.items
                         _uiState.value = _uiState.value.copy(
                             shots = newShots,
-                            hasMorePages = paginatedResult.hasNextPage,
+                            hasMorePages = page.hasNextPage,
                             isLoadingMore = false,
                             error = null
                         )
-                        hasMoreData = paginatedResult.hasNextPage
+                        hasMoreData = page.hasNextPage
                     },
                     onFailure = { error ->
                         _uiState.value = _uiState.value.copy(
                             isLoadingMore = false,
                             error = domainErrorTranslator.translateError(error)
                         )
-                        // Revert page increment on failure
                         currentPaginationConfig = currentPaginationConfig.copy(
                             page = currentPaginationConfig.page - 1
                         )
                     }
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (exception: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoadingMore = false,
-                    error = stringResourceProvider.getString(R.string.error_failed_to_load_more_shots, exception.message ?: "")
+                    error = stringResourceProvider.getString(
+                        R.string.error_failed_to_load_more_shots,
+                        exception.message ?: ""
+                    )
                 )
-                // Revert page increment on failure
                 currentPaginationConfig = currentPaginationConfig.copy(
                     page = currentPaginationConfig.page - 1
                 )
@@ -463,384 +439,25 @@ class ShotHistoryViewModel @Inject constructor(
         }
     }
 
-    // PERFORMANCE OPTIMIZATION METHODS
-
-    /**
-     * Reset pagination state when filters change.
-     */
-    private fun resetPagination() {
-        currentPaginationConfig = PaginationConfig()
-        hasMoreData = true
-        isLoadingMore = false
-    }
-
-    /**
-     * Perform memory cleanup to optimize performance.
-     */
-    private suspend fun performMemoryCleanup() {
-        // Clear analysis data if not currently showing
-        if (!_uiState.value.showAnalysis) {
-            _uiState.value = _uiState.value.copy(
-                overallStatistics = null,
-                shotTrends = null,
-                brewRatioAnalysis = null,
-                extractionTimeAnalysis = null,
-                grinderSettingAnalysis = null,
-                aggregateQualityAnalysis = null
-            )
-        }
-
-        // Limit shot history size if too large
-        val currentShots = _uiState.value.shots
-        if (currentShots.size > 200) {
-            val trimmedShots = currentShots.take(100) // Keep only first 100 shots
-            _uiState.value = _uiState.value.copy(shots = trimmedShots)
-
-            // Reset pagination to allow loading more
-            resetPagination()
-            hasMoreData = true
-        }
-
-        // Perform general memory cleanup
-        memoryOptimizer.performMemoryCleanup()
-    }
+    fun getAchievementForShot(shot: Shot): Achievement? =
+        insightsCalculator.getAchievementForShot(
+            shot = shot,
+            allShots = _uiState.value.shots,
+            beanName = getBeanName(shot.beanId)
+        )
 
     override fun onCleared() {
         super.onCleared()
-        // Cancel memory cleanup when ViewModel is destroyed
         memoryOptimizer.cancelMemoryCleanup(COMPONENT_ID)
     }
-
-    // COACHING INSIGHTS CALCULATION METHODS
-
-    /**
-     * Calculate coaching insights for the current view of shots.
-     * Insights are bean-specific when a bean filter is active.
-     *
-     * @param shots List of shots to analyze
-     * @param beanId Optional bean ID for bean-specific analysis
-     * @return CoachingInsights or null if insufficient data
-     */
-    private fun calculateCoachingInsights(shots: List<Shot>, beanId: String?): CoachingInsights? {
-        if (shots.isEmpty()) return null
-
-        val beanName = beanId?.let { getBeanName(it) }
-        val recentTrend = calculateRecentTrend(shots, beanId)
-        val dialInStatus = getDialInStatus(shots, beanId)
-        // Only return insights if we have at least one piece of useful information
-        return if (recentTrend != null || dialInStatus != null) {
-            CoachingInsights(
-                beanId = beanId,
-                beanName = beanName,
-                recentTrend = recentTrend,
-                dialInStatus = dialInStatus
-            )
-        } else {
-            null
-        }
-    }
-
-    /**
-     * Analyze the last 3-5 shots for recent brewing patterns.
-     *
-     * @param shots List of shots (assumed sorted by timestamp descending)
-     * @param beanId Optional bean ID for filtering
-     * @return RecentTrend or null if insufficient data
-     */
-    private fun calculateRecentTrend(shots: List<Shot>, beanId: String?): RecentTrend? {
-        val recentShots = shots.filter { beanId == null || it.beanId == beanId }.take(MAX_RECENT_SHOTS)
-        if (recentShots.size < MIN_SHOTS_FOR_TREND) return null
-
-        var perfectCount = 0
-        var goodCount = 0
-        var totalQuality = 0
-
-        recentShots.forEach { shot ->
-            val quality = getShotQualityAnalysisUseCase.calculateShotQualityScore(shot, shots)
-            totalQuality += quality
-
-            when {
-                quality >= BeanStatusConstants.SCORE_PERFECT_THRESHOLD -> perfectCount++
-                quality >= BeanStatusConstants.SCORE_GOOD_THRESHOLD -> goodCount++
-            }
-        }
-
-        val avgQuality = totalQuality / recentShots.size
-        val message = buildConsistencyMessage(recentShots.size, perfectCount, goodCount, beanId)
-
-        return RecentTrend(
-            shotCount = recentShots.size,
-            perfectShotCount = perfectCount,
-            goodShotCount = goodCount,
-            averageQualityScore = avgQuality,
-            consistencyMessage = message
-        )
-    }
-
-    /**
-     * Build a human-readable consistency message for recent shots.
-     */
-    private fun buildConsistencyMessage(
-        shotCount: Int,
-        perfectCount: Int,
-        goodCount: Int,
-        beanId: String?
-    ): String {
-        val beanName = beanId?.let { getBeanName(it) } ?: ""
-
-        return when {
-            perfectCount >= 2 -> {
-                if (beanId != null) {
-                    stringResourceProvider.getString(
-                        R.string.coaching_recent_trend_perfect_with_bean,
-                        shotCount,
-                        beanName,
-                        perfectCount
-                    )
-                } else {
-                    stringResourceProvider.getString(R.string.coaching_recent_trend_perfect, shotCount, perfectCount)
-                }
-            }
-            perfectCount + goodCount >= shotCount - 1 -> {
-                if (beanId != null) {
-                    stringResourceProvider.getString(
-                        R.string.coaching_recent_trend_consistent_with_bean,
-                        beanName,
-                        perfectCount,
-                        goodCount
-                    )
-                } else {
-                    stringResourceProvider.getString(R.string.coaching_recent_trend_consistent, perfectCount, goodCount)
-                }
-            }
-            perfectCount + goodCount >= shotCount / 2 -> {
-                if (beanId != null) {
-                    stringResourceProvider.getString(R.string.coaching_recent_trend_progress_with_bean, beanName)
-                } else {
-                    stringResourceProvider.getString(R.string.coaching_recent_trend_progress)
-                }
-            }
-            else -> {
-                if (beanId != null) {
-                    stringResourceProvider.getString(R.string.coaching_recent_trend_exploring_with_bean, beanName)
-                } else {
-                    stringResourceProvider.getString(R.string.coaching_recent_trend_exploring)
-                }
-            }
-        }
-    }
-
-    /**
-     * Determine dial-in status for a specific bean.
-     *
-     * @param shots List of all shots
-     * @param beanId Bean ID to analyze (required)
-     * @return DialInStatus or null if not enough data or beanId is null
-     */
-    private fun getDialInStatus(shots: List<Shot>, beanId: String?): DialInStatus? {
-        if (beanId == null) return null // Dial-in is bean-specific
-
-        val beanShots = shots.filter { it.beanId == beanId }.sortedBy { it.timestamp }
-        if (beanShots.size < BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN) return null
-
-        // Use shared bean status calculator
-        val beanStatus = calculateBeanStatus(beanShots, getShotQualityAnalysisUseCase)
-        val isDialedIn = beanStatus == BeanStatus.DIALED_IN
-
-        // If dialed in, find when they achieved it
-        val shotsToDialIn = if (isDialedIn) {
-            findDialInPoint(beanShots)
-        } else {
-            null
-        }
-
-        val beanName = getBeanName(beanId)
-        val message = if (isDialedIn) {
-            stringResourceProvider.getString(
-                R.string.coaching_dial_in_achieved,
-                beanName,
-                shotsToDialIn ?: beanShots.size
-            )
-        } else {
-            stringResourceProvider.getString(
-                R.string.coaching_dial_in_exploring,
-                beanName,
-                beanShots.size
-            )
-        }
-
-        return DialInStatus(
-            isDialedIn = isDialedIn,
-            shotCount = beanShots.size,
-            shotsToDialIn = shotsToDialIn,
-            statusMessage = message
-        )
-    }
-
-    /**
-     * Find at which shot number the bean was dialed in.
-     * Returns the index of the first shot in a consistent good streak.
-     */
-    private fun findDialInPoint(beanShots: List<Shot>): Int? {
-        if (beanShots.size < BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN) return null
-
-        // Look for first occurrence of 3 consecutive good shots
-        for (i in 0..beanShots.size - BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN) {
-            val threeShots = beanShots.subList(i, i + BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN)
-            val allGood = threeShots.all {
-                getShotQualityAnalysisUseCase.calculateShotQualityScore(it, beanShots) >= BeanStatusConstants.DIAL_IN_MIN_SCORE
-            }
-            if (allGood) {
-                return i + BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN // Return the count when they achieved it
-            }
-        }
-
-        return null
-    }
-
-    // ACHIEVEMENT DETECTION METHODS
-
-    /**
-     * Get the achievement for a specific shot, if any.
-     * Checks for bean-specific milestones.
-     *
-     * @param shot The shot to check for achievements
-     * @return Achievement or null if no achievement
-     */
-    fun getAchievementForShot(shot: Shot): Achievement? {
-        val allShots = _uiState.value.shots
-        val beanName = getBeanName(shot.beanId)
-
-        return when {
-            isFirstPerfectForBean(shot, allShots) -> Achievement(
-                type = AchievementType.FIRST_PERFECT,
-                label = stringResourceProvider.getString(R.string.achievement_first_perfect, beanName),
-                beanId = shot.beanId,
-                beanName = beanName
-            )
-            isDialInMilestone(shot, allShots) -> Achievement(
-                type = AchievementType.DIALED_IN,
-                label = stringResourceProvider.getString(R.string.achievement_dialed_in, beanName),
-                beanId = shot.beanId,
-                beanName = beanName
-            )
-            else -> {
-                val consistencyStreak = isBeanConsistencyMilestone(shot, allShots)
-                consistencyStreak?.let {
-                    Achievement(
-                        type = AchievementType.CONSISTENCY,
-                        label = stringResourceProvider.getString(
-                            R.string.achievement_consistency_streak,
-                            it,
-                            beanName
-                        ),
-                        beanId = shot.beanId,
-                        beanName = beanName
-                    )
-                }
-            }
-        }
-    }
-
-    /**
-     * Check if this is the first perfect shot with this bean.
-     */
-    private fun isFirstPerfectForBean(shot: Shot, allShots: List<Shot>): Boolean {
-        val quality = getShotQualityAnalysisUseCase.calculateShotQualityScore(shot, allShots)
-        if (quality < BeanStatusConstants.SCORE_PERFECT_THRESHOLD) return false
-
-        // Get all shots for this bean, sorted by timestamp
-        val beanShots = allShots
-            .filter { it.beanId == shot.beanId }
-            .sortedBy { it.timestamp }
-
-        // Find all perfect shots before this one
-        val perfectShotsBeforeThis = beanShots
-            .filter { it.timestamp < shot.timestamp }
-            .filter {
-                getShotQualityAnalysisUseCase.calculateShotQualityScore(it, allShots) >= BeanStatusConstants.SCORE_PERFECT_THRESHOLD
-            }
-
-        return perfectShotsBeforeThis.isEmpty()
-    }
-
-    /**
-     * Check if this shot represents the moment the bean was dialed in.
-     * True if this is the 3rd consecutive good shot with this bean.
-     */
-    private fun isDialInMilestone(shot: Shot, allShots: List<Shot>): Boolean {
-        // Get all shots for this bean, sorted by timestamp
-        val beanShots = allShots
-            .filter { it.beanId == shot.beanId }
-            .sortedBy { it.timestamp }
-
-        // Find the index of this shot
-        val shotIndex = beanShots.indexOfFirst { it.id == shot.id }
-        if (shotIndex < 2) return false // Need at least 3 shots total
-
-        // Check if this is the 3rd consecutive good shot
-        val lastThreeShots = beanShots.subList(maxOf(0, shotIndex - 2), shotIndex + 1)
-        if (lastThreeShots.size != BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN) return false
-
-        val allGood = lastThreeShots.all {
-            getShotQualityAnalysisUseCase.calculateShotQualityScore(it, allShots) >= BeanStatusConstants.DIAL_IN_MIN_SCORE
-        }
-        if (!allGood) return false
-
-        // Make sure there weren't 3 good shots in a row before this
-        if (shotIndex >= BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN) {
-            val previousThree = beanShots.subList(shotIndex - BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN, shotIndex)
-            val previouslyDialedIn = previousThree.all {
-                getShotQualityAnalysisUseCase.calculateShotQualityScore(it, allShots) >= BeanStatusConstants.DIAL_IN_MIN_SCORE
-            }
-            if (previouslyDialedIn) return false
-        }
-
-        return true
-    }
-
-    /**
-     * Check if this shot represents a consistency milestone.
-     * Returns the streak count if this is part of a notable consistency streak (3+ good shots).
-     */
-    private fun isBeanConsistencyMilestone(shot: Shot, allShots: List<Shot>): Int? {
-        val quality = getShotQualityAnalysisUseCase.calculateShotQualityScore(shot, allShots)
-        if (quality < BeanStatusConstants.DIAL_IN_MIN_SCORE) return null
-
-        // Get all shots for this bean, sorted by timestamp
-        val beanShots = allShots
-            .filter { it.beanId == shot.beanId }
-            .sortedBy { it.timestamp }
-
-        // Find the index of this shot
-        val shotIndex = beanShots.indexOfFirst { it.id == shot.id }
-        if (shotIndex < 0) return null
-
-        // Count consecutive good shots ending with this one
-        val streakCount = countConsecutiveGoodShots(beanShots, shotIndex)
-
-        // Only show achievement for streaks of 3, 5, or 10+
-        return when {
-            streakCount == BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN -> BeanStatusConstants.MIN_SHOTS_FOR_DIAL_IN
-            streakCount == MAX_RECENT_SHOTS -> MAX_RECENT_SHOTS
-            streakCount >= CONSISTENCY_MILESTONE_TEN &&
-                streakCount % CONSISTENCY_MILESTONE_INTERVAL == 0 -> streakCount
-            else -> null
-        }
-    }
-
-    private fun countConsecutiveGoodShots(beanShots: List<Shot>, fromIndex: Int): Int {
-        var count = 0
-        for (i in fromIndex downTo 0) {
-            if (getShotQualityAnalysisUseCase.calculateShotQualityScore(beanShots[i], beanShots) >= BeanStatusConstants.DIAL_IN_MIN_SCORE) {
-                count++
-            } else {
-                break
-            }
-        }
-        return count
-    }
 }
+
+private data class ReactiveShotUpdate(
+    val paginatedShots: List<Shot>,
+    val chronologicalShots: List<Shot>,
+    val hasMore: Boolean,
+    val insights: CoachingInsights?
+)
 
 /**
  * UI state for the Shot History screen
@@ -848,6 +465,8 @@ class ShotHistoryViewModel @Inject constructor(
 data class ShotHistoryUiState(
     val isLoading: Boolean = false,
     val shots: List<Shot> = emptyList(),
+    // Full unpaginated shot history for the active filter in chronological order (oldest first)
+    val analysisShots: List<Shot> = emptyList(),
     val availableBeans: List<Bean> = emptyList(),
     val error: String? = null,
     val showAnalysis: Boolean = false,
@@ -865,7 +484,7 @@ data class ShotHistoryUiState(
     // Canonical quality score per shot, computed against the whole bean history
     val qualityScores: Map<String, Int> = emptyMap(),
     // Aggregate quality analysis (Epic 5)
-    val aggregateQualityAnalysis: com.jodli.coffeeshottimer.domain.usecase.AggregateQualityAnalysis? = null
+    val aggregateQualityAnalysis: AggregateQualityAnalysis? = null
 ) {
     val isEmpty: Boolean
         get() = shots.isEmpty() && !isLoading

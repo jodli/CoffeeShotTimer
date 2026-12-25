@@ -115,6 +115,7 @@
     <string name="analytics_trend_stable_text">Stabil - gleichbleibende Leistung</string>
     <string name="analytics_trend_declining_format">Abnehmend · −%1$d</string>
     <string name="analytics_trend_insufficient_data">Nimm %1$d Shots auf, um Trends zu sehen</string>
+    <string name="analytics_trend_insufficient_grind_data">Mindestens %1$d Shots mit numerischem Mahlgrad nötig</string>
 
     <!-- Extraction Quality -->
     <string name="analytics_zone_too_fast">Zu schnell (&lt;25s)</string>
@@ -135,6 +136,7 @@
     <string name="taste_sour">Sauer</string>
     <string name="taste_perfect">Perfekt</string>
     <string name="taste_bitter">Bitter</string>
+    <string name="taste_unrated">Ohne</string>
     <string name="taste_weak">Schwach</string>
     <string name="taste_strong">Stark</string>
     <string name="text_taste_feedback">Geschmacks-Feedback</string>
@@ -619,7 +621,12 @@
     <string name="format_percent">%1$.0f %%</string>
     <string name="label_recent_shots">Letzte Shots</string>
     <string name="label_coaching">Coaching</string>
-    <string name="label_quality_trend">Qualitätsverlauf</string>
+    <string name="label_trends">Verlauf</string>
+    <string name="trend_metric_score">Punkte</string>
+    <string name="trend_metric_time">Zeit</string>
+    <string name="trend_metric_ratio">Ratio</string>
+    <string name="trend_metric_grind">Stufe</string>
+    <string name="cd_trend_graph">%1$s-Verlaufsdiagramm mit %2$d Shots</string>
     <string name="label_grind_settings">Mahlgrade</string>
     <string name="analytics_grinder_requires_bean">Auf eine Bohne filtern, um Mahlgrade zu vergleichen.</string>
     <string name="label_grind_setting_col">Stufe</string>

@@ -2,6 +2,7 @@ package com.jodli.coffeeshottimer.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -29,6 +32,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +54,8 @@ import com.jodli.coffeeshottimer.ui.theme.zoneColors
 val LEDGER_TIME_COLUMN_WIDTH: Dp = 60.dp
 val LEDGER_RATIO_COLUMN_WIDTH: Dp = 88.dp
 val LEDGER_SCORE_COLUMN_WIDTH: Dp = 68.dp
+
+private const val MAX_MATERIAL_SEGMENTS = 3
 
 /** The tier's display word. */
 @StringRes
@@ -132,6 +138,15 @@ fun SquareSegmentedSwitch(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (options.size > MAX_MATERIAL_SEGMENTS) {
+        CompactSquareSegmentedSwitch(
+            options = options,
+            selectedIndex = selectedIndex,
+            onSelect = onSelect,
+            modifier = modifier
+        )
+        return
+    }
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
         options.forEachIndexed { index, label ->
             SegmentedButton(
@@ -145,7 +160,62 @@ fun SquareSegmentedSwitch(
                 border = SegmentedButtonDefaults.borderStroke(MaterialTheme.colorScheme.outline),
                 icon = {}
             ) {
-                Text(text = label, style = MaterialTheme.typography.labelLarge)
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Compact square segmented switch for 4+ options where Material 3's SegmentedButton
+ * internal icon/padding budget would truncate labels at 360dp.
+ */
+@Composable
+private fun CompactSquareSegmentedSwitch(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val outline = MaterialTheme.colorScheme.outline
+    Row(
+        modifier = modifier
+            .height(IntrinsicSize.Min)
+            .border(1.dp, outline)
+            .selectableGroup()
+    ) {
+        options.forEachIndexed { index, label ->
+            if (index > 0) {
+                VerticalDivider(color = outline)
+            }
+            val selected = index == selectedIndex
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                    .selectable(
+                        selected = selected,
+                        role = Role.Tab,
+                        onClick = { if (!selected) onSelect(index) }
+                    )
+                    .padding(horizontal = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
