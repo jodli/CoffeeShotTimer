@@ -11,6 +11,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - [*] Italian language support.
 - [*] 0.1 g decimal weight support for dose and yield across recording, shot history, and shot details, with locale-aware comma/dot input.
 - [*] Multi-metric trend charts in Shot History Analysis (Score, Time, Ratio, and per-bean Grind) with target bands and taste-colored shot dots.
+- [*] Preferences section in More with optional target-window vibration (on by default) and sound alerts at 25 s and 30 s during automatic timer runs.
 
 ### Fixed
 

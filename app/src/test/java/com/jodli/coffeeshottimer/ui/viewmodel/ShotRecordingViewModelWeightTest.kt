@@ -14,6 +14,7 @@ import com.jodli.coffeeshottimer.domain.usecase.ShotRecordingState
 import com.jodli.coffeeshottimer.domain.usecase.TimerState
 import com.jodli.coffeeshottimer.ui.util.DomainErrorTranslator
 import com.jodli.coffeeshottimer.ui.util.StringResourceProvider
+import com.jodli.coffeeshottimer.ui.util.TimerAlertPlayer
 import com.jodli.coffeeshottimer.ui.validation.ValidationStringProvider
 import io.mockk.coEvery
 import io.mockk.every
@@ -94,6 +95,7 @@ class ShotRecordingViewModelWeightTest {
             validationStringProvider = mockk<ValidationStringProvider>(relaxed = true),
             grinderConfigRepository = grinderConfigRepository,
             basketConfigRepository = basketConfigRepository,
+            timerAlertPlayer = mockk<TimerAlertPlayer>(relaxed = true),
             context = context,
             savedStateHandle = SavedStateHandle()
         )

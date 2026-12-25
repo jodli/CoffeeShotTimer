@@ -25,6 +25,7 @@ import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.components.ValidationUtils
 import com.jodli.coffeeshottimer.ui.util.DomainErrorTranslator
 import com.jodli.coffeeshottimer.ui.util.StringResourceProvider
+import com.jodli.coffeeshottimer.ui.util.TimerAlertPlayer
 import com.jodli.coffeeshottimer.ui.validation.ValidationStringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -74,6 +75,7 @@ class ShotRecordingViewModel @Inject constructor(
     private val validationStringProvider: ValidationStringProvider,
     private val grinderConfigRepository: com.jodli.coffeeshottimer.data.repository.GrinderConfigRepository,
     private val basketConfigRepository: com.jodli.coffeeshottimer.data.repository.BasketConfigRepository,
+    private val timerAlertPlayer: TimerAlertPlayer,
     @param:ApplicationContext private val context: Context,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -399,7 +401,10 @@ class ShotRecordingViewModel @Inject constructor(
             while (isActive) {
                 delay(TIMER_POLL_INTERVAL_MS) // Update every 100ms for smooth display
                 if (timerState.value.isRunning) {
-                    recordShotUseCase.updateTimer()
+                    val triggeredCues = recordShotUseCase.updateTimer()
+                    if (_timerMode.value == TimerMode.AUTOMATIC) {
+                        triggeredCues.forEach { timerAlertPlayer.play(it) }
+                    }
 
                     // Save timer state every second to avoid excessive SavedStateHandle writes
                     val currentTime = SystemClock.elapsedRealtime()

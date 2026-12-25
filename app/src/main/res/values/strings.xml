@@ -460,7 +460,14 @@
     <string name="title_equipment_settings">Grinder Settings</string>
     <string name="title_basket_settings">Basket Settings</string>
     <string name="label_equipment">Equipment</string>
+    <string name="label_preferences">Preferences</string>
     <string name="label_app">App</string>
+    <string name="pref_timer_vibration_title">Target window vibration</string>
+    <string name="pref_timer_vibration_description">Vibrate at 25 s and 30 s during extraction</string>
+    <string name="pref_timer_sound_title">Target window sound</string>
+    <string name="pref_timer_sound_description">Beep at 25 s and 30 s during extraction</string>
+    <string name="cd_pref_timer_vibration_toggle">Target window vibration at 25 and 30 seconds</string>
+    <string name="cd_pref_timer_sound_toggle">Target window sound at 25 and 30 seconds</string>
     <string name="format_grinder_summary">%1$d–%2$d · step %3$s</string>
     <string name="format_basket_summary">%1$d–%2$d g in · %3$d–%4$d g out</string>
     <string name="text_grinder_scale_range">Grinder Scale Range</string>

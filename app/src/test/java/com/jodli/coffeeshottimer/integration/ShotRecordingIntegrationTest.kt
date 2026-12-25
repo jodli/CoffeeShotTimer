@@ -19,9 +19,15 @@ import com.jodli.coffeeshottimer.domain.usecase.ShotRecordingState
 import com.jodli.coffeeshottimer.domain.usecase.TimerState
 import com.jodli.coffeeshottimer.ui.util.DomainErrorTranslator
 import com.jodli.coffeeshottimer.ui.util.StringResourceProvider
+import com.jodli.coffeeshottimer.ui.util.TimerAlertPlayer
 import com.jodli.coffeeshottimer.ui.validation.ValidationStringProvider
 import com.jodli.coffeeshottimer.ui.viewmodel.ShotRecordingViewModel
-import io.mockk.*
+import io.mockk.Runs
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +38,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Ignore
 import org.junit.Test
@@ -127,7 +135,7 @@ class ShotRecordingIntegrationTest {
         } returns Result.success(GrinderConfiguration.DEFAULT_CONFIGURATION)
 
         // Mock timer update method
-        coEvery { recordShotUseCase.updateTimer() } just Runs
+        coEvery { recordShotUseCase.updateTimer() } returns emptyList()
 
         val testShot = Shot(
             id = "test-shot-1",
@@ -153,6 +161,7 @@ class ShotRecordingIntegrationTest {
             validationStringProvider,
             grinderConfigRepository,
             basketConfigRepository,
+            mockk<TimerAlertPlayer>(relaxed = true),
             context,
             androidx.lifecycle.SavedStateHandle()
         )

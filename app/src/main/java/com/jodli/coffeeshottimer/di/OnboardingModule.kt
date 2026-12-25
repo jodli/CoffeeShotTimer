@@ -79,9 +79,25 @@ abstract class OnboardingModule {
             )
         }
 
+        /**
+         * Provides SharedPreferences for general app preferences (e.g., timer alerts).
+         */
+        @Provides
+        @Singleton
+        @AppPrefs
+        fun provideAppSharedPreferences(
+            @ApplicationContext context: Context
+        ): SharedPreferences {
+            return context.getSharedPreferences(
+                APP_PREFERENCES_NAME,
+                Context.MODE_PRIVATE
+            )
+        }
+
         private const val ONBOARDING_PREFERENCES_NAME = "onboarding_preferences"
         private const val RECOMMENDATION_PREFERENCES_NAME = "recommendation_preferences"
         private const val BEAN_PREFERENCES_NAME = "bean_preferences"
+        private const val APP_PREFERENCES_NAME = "app_preferences"
     }
 
     /**
@@ -118,3 +134,10 @@ annotation class RecommendationPrefs
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class BeanPrefs
+
+/**
+ * Qualifier annotation to distinguish general app SharedPreferences from other SharedPreferences.
+ */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class AppPrefs

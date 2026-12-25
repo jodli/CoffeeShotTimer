@@ -26,6 +26,7 @@ import com.jodli.coffeeshottimer.BuildConfig
 import com.jodli.coffeeshottimer.R
 import com.jodli.coffeeshottimer.ui.components.LedgerLinkRow
 import com.jodli.coffeeshottimer.ui.components.LedgerSection
+import com.jodli.coffeeshottimer.ui.components.LedgerToggleRow
 import com.jodli.coffeeshottimer.ui.components.formatStepSize
 import com.jodli.coffeeshottimer.ui.theme.LocalIsLandscape
 import com.jodli.coffeeshottimer.ui.theme.LocalSpacing
@@ -41,11 +42,35 @@ fun MoreScreen(
     modifier: Modifier = Modifier,
     viewModel: MoreViewModel = hiltViewModel()
 ) {
-    val spacing = LocalSpacing.current
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) { viewModel.load() }
+
+    MoreScreenContent(
+        uiState = uiState,
+        onGrinder = onNavigateToGrinderSettings,
+        onBasket = onNavigateToBasketSettings,
+        onToggleTimerVibration = viewModel::setTimerVibrationEnabled,
+        onToggleTimerSound = viewModel::setTimerSoundEnabled,
+        onAbout = onNavigateToAbout,
+        onFeedback = { sendFeedback(context) },
+        modifier = modifier
+    )
+}
+
+@Composable
+internal fun MoreScreenContent(
+    uiState: MoreUiState,
+    onGrinder: () -> Unit,
+    onBasket: () -> Unit,
+    onToggleTimerVibration: (Boolean) -> Unit,
+    onToggleTimerSound: (Boolean) -> Unit,
+    onAbout: () -> Unit,
+    onFeedback: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val spacing = LocalSpacing.current
 
     if (LocalIsLandscape.current) {
         Row(
@@ -55,17 +80,26 @@ fun MoreScreen(
                 .padding(horizontal = spacing.screenPadding),
             horizontalArrangement = Arrangement.spacedBy(spacing.large)
         ) {
-            EquipmentSection(
-                uiState = uiState,
-                onGrinder = onNavigateToGrinderSettings,
-                onBasket = onNavigateToBasketSettings,
-                modifier = Modifier.weight(1f)
-            )
-            AppSection(
-                onAbout = onNavigateToAbout,
-                onFeedback = { sendFeedback(context) },
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                EquipmentSection(
+                    uiState = uiState,
+                    onGrinder = onGrinder,
+                    onBasket = onBasket
+                )
+                PreferencesSection(
+                    uiState = uiState,
+                    onToggleTimerVibration = onToggleTimerVibration,
+                    onToggleTimerSound = onToggleTimerSound
+                )
+                Spacer(modifier = Modifier.height(spacing.large))
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                AppSection(
+                    onAbout = onAbout,
+                    onFeedback = onFeedback
+                )
+                Spacer(modifier = Modifier.height(spacing.large))
+            }
         }
     } else {
         Column(
@@ -76,12 +110,17 @@ fun MoreScreen(
         ) {
             EquipmentSection(
                 uiState = uiState,
-                onGrinder = onNavigateToGrinderSettings,
-                onBasket = onNavigateToBasketSettings
+                onGrinder = onGrinder,
+                onBasket = onBasket
+            )
+            PreferencesSection(
+                uiState = uiState,
+                onToggleTimerVibration = onToggleTimerVibration,
+                onToggleTimerSound = onToggleTimerSound
             )
             AppSection(
-                onAbout = onNavigateToAbout,
-                onFeedback = { sendFeedback(context) }
+                onAbout = onAbout,
+                onFeedback = onFeedback
             )
             Spacer(modifier = Modifier.height(spacing.large))
         }
@@ -120,6 +159,31 @@ private fun EquipmentSection(
                 )
             },
             onClick = onBasket
+        )
+    }
+}
+
+@Composable
+private fun PreferencesSection(
+    uiState: MoreUiState,
+    onToggleTimerVibration: (Boolean) -> Unit,
+    onToggleTimerSound: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LedgerSection(title = stringResource(R.string.label_preferences), modifier = modifier) {
+        LedgerToggleRow(
+            label = stringResource(R.string.pref_timer_vibration_title),
+            detail = stringResource(R.string.pref_timer_vibration_description),
+            checked = uiState.timerVibrationEnabled,
+            onCheckedChange = onToggleTimerVibration,
+            toggleContentDescription = stringResource(R.string.cd_pref_timer_vibration_toggle)
+        )
+        LedgerToggleRow(
+            label = stringResource(R.string.pref_timer_sound_title),
+            detail = stringResource(R.string.pref_timer_sound_description),
+            checked = uiState.timerSoundEnabled,
+            onCheckedChange = onToggleTimerSound,
+            toggleContentDescription = stringResource(R.string.cd_pref_timer_sound_toggle)
         )
     }
 }

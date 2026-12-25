@@ -25,6 +25,7 @@ class RecordShotUseCase @Inject constructor(
     // Timer state management
     private val _timerState = MutableStateFlow(TimerState())
     val timerState: StateFlow<TimerState> = _timerState.asStateFlow()
+    private val timerAlertTracker = TimerAlertTracker()
 
     // Shot recording state
     private val _recordingState = MutableStateFlow(ShotRecordingState())
@@ -36,6 +37,9 @@ class RecordShotUseCase @Inject constructor(
     fun startTimer() {
         val currentState = _timerState.value
         if (!currentState.isRunning) {
+            if (currentState.elapsedTimeSeconds == 0) {
+                timerAlertTracker.reset()
+            }
             _timerState.value = currentState.copy(
                 isRunning = true,
                 startTime = SystemClock.elapsedRealtime() - (currentState.elapsedTimeSeconds * 1000L)
@@ -66,32 +70,43 @@ class RecordShotUseCase @Inject constructor(
      */
     fun resetTimer() {
         _timerState.value = TimerState()
+        timerAlertTracker.reset()
     }
 
     /**
      * Restore timer state from saved data (for configuration changes).
+     * Marks any alert thresholds already crossed as fired so late cues never play after process death.
      * @param isRunning Whether the timer was running
      * @param startTime The start time in SystemClock.elapsedRealtime()
      * @param elapsedTimeSeconds The elapsed time in seconds
      */
     fun restoreTimerState(isRunning: Boolean, startTime: Long, elapsedTimeSeconds: Int) {
+        val effectiveElapsed = if (isRunning && startTime > 0L) {
+            ((SystemClock.elapsedRealtime() - startTime) / 1000).toInt().coerceAtLeast(elapsedTimeSeconds)
+        } else {
+            elapsedTimeSeconds
+        }
         _timerState.value = TimerState(
             isRunning = isRunning,
             startTime = startTime,
-            elapsedTimeSeconds = elapsedTimeSeconds
+            elapsedTimeSeconds = effectiveElapsed
         )
+        timerAlertTracker.markTriggeredUpTo(effectiveElapsed)
     }
 
     /**
      * Update the timer state (called periodically while timer is running).
      * Uses SystemClock.elapsedRealtime() for accurate timing.
+     * @return Any one-shot target-window alert cues newly triggered on this tick.
      */
-    fun updateTimer() {
+    fun updateTimer(): List<TimerAlertCue> {
         val currentState = _timerState.value
         if (currentState.isRunning) {
             val elapsedTime = ((SystemClock.elapsedRealtime() - currentState.startTime) / 1000).toInt()
             _timerState.value = currentState.copy(elapsedTimeSeconds = elapsedTime)
+            return timerAlertTracker.onElapsedSeconds(elapsedTime)
         }
+        return emptyList()
     }
 
     /**
