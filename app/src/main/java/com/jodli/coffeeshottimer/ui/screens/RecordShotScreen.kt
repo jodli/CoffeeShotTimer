@@ -893,7 +893,7 @@ private fun CoffeeInDialog(
                         @Composable {
                             Text(
                                 when (it) {
-                                    "invalid" -> stringResource(R.string.validation_invalid_number)
+                                    "invalid" -> stringResource(R.string.validation_valid_number)
                                     "too_low" -> stringResource(R.string.validation_coffee_in_too_low, minValue.toInt())
                                     "too_high" -> stringResource(
                                         R.string.validation_coffee_in_too_high,
@@ -981,7 +981,7 @@ private fun ManualTimeDialog(
                         @Composable {
                             Text(
                                 when (it) {
-                                    "invalid" -> stringResource(R.string.validation_invalid_number)
+                                    "invalid" -> stringResource(R.string.validation_valid_number)
                                     "too_low" -> stringResource(
                                         R.string.validation_time_too_low,
                                         ValidationUtils.MANUAL_TIMER_MIN_SECONDS

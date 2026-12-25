@@ -429,7 +429,7 @@ private fun BeanSummaryLedger(
             }
         }
         if (bean.notes.isNotBlank()) {
-            DataCell(label = stringResource(R.string.bean_summary_notes_label)) {
+            DataCell(label = stringResource(R.string.label_notes)) {
                 Text(
                     text = bean.notes,
                     style = MaterialTheme.typography.titleMedium,

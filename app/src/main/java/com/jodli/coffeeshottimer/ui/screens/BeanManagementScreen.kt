@@ -213,7 +213,7 @@ private fun BeanManagementContent(
                 uiState.error != null -> {
                     ErrorState(
                         title = stringResource(R.string.error_loading_beans),
-                        message = uiState.error ?: stringResource(R.string.text_unknown_error),
+                        message = uiState.error ?: stringResource(R.string.error_unknown_error_occurred),
                         onRetry = onRetry,
                         modifier = Modifier.fillMaxSize()
                     )

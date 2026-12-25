@@ -129,7 +129,6 @@
 
     <string name="text_dialog_ok">OK</string>
     <string name="text_dialog_cancel">Abbrechen</string>
-    <string name="text_dialog_retry">Wiederholen</string>
     <string name="text_dialog_dismiss">Schließen</string>
 
     <string name="text_how_did_it_taste">Wie hat es geschmeckt?</string>
@@ -200,7 +199,6 @@
     <string name="button_clear_start">Start löschen</string>
     <string name="button_clear_end">Ende löschen</string>
     <string name="button_apply">Anwenden</string>
-    <string name="button_cancel">Abbrechen</string>
     <string name="button_delete_bean">Bohne löschen</string>
     <string name="button_delete_shot">Shot löschen</string>
     <string name="button_view_details">Details anzeigen</string>
@@ -373,7 +371,6 @@
     <string name="button_reset">Zurücksetzen</string>
 
     <!-- Remaining UI strings -->
-    <string name="format_days_since_roast_filter">%1$d Tage seit Röstung</string>
 
     <!-- Additional format strings for UI display -->
 
@@ -382,7 +379,6 @@
     <!-- Timer display suffixes -->
 
     <!-- Text that appears multiple times -->
-    <string name="text_unknown_error">Unbekannter Fehler aufgetreten</string>
     <string name="text_inactive_bean">Inaktive Bohne</string>
     <string name="text_bean_name_exists">Bohnenname existiert bereits</string>
 
@@ -474,7 +470,6 @@
     <string name="summary_basket_type_label">Siebgröße</string>
     <string name="bean_summary_roast_date_label">Röstdatum</string>
     <string name="bean_summary_freshness_label">Frische</string>
-    <string name="bean_summary_notes_label">Notizen</string>
     <string name="debug_section_database">Datenbank-Aktionen</string>
     <string name="debug_section_onboarding">Onboarding-Tests</string>
     <string name="debug_button_new_user">Neuer Nutzer</string>
@@ -590,7 +585,6 @@
     <string name="validation_time_too_high">Zeit kann nicht mehr als %1$d Sekunden betragen</string>
     
     <!-- Validation Messages -->
-    <string name="validation_invalid_number">Bitte geben Sie eine gültige Zahl ein</string>
     <string name="validation_coffee_in_too_low">Kaffeemenge muss mindestens %1$dg betragen</string>
     <string name="validation_coffee_in_too_high">Kaffeemenge kann nicht mehr als %1$dg betragen</string>
 
