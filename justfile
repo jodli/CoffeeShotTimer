@@ -15,6 +15,10 @@ default:
 detekt:
     ./gradlew detekt
 
+# Apply auto-correctable Detekt/ktlint fixes
+format:
+    ./gradlew detektFormat
+
 # Run Android lint (devDebug)
 lint:
     ./gradlew lintDevDebug
