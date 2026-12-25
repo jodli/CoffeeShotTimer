@@ -24,6 +24,7 @@ archCoreTesting = "2.2.0"
 kotlinxSerialization = "1.9.0"
 coil = "2.7.0"
 detekt = "1.23.8"
+composeRules = "0.4.28"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -65,6 +66,9 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 # Coil for image loading
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 coil-base = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
+
+# Detekt plugins
+compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "composeRules" }
 
 # Testing dependencies
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }

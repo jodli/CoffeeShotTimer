@@ -7,7 +7,7 @@ config:
 
 build:
   maxIssues: 0 # Fail build on any new issues (baseline mode)
-  excludeCorrectable: true # Do not fail the build on auto-correctable issues (formatting, simple style)
+  excludeCorrectable: false # Enforce formatting and auto-correctable style rules (run `just format`)
   weights:
     # Prioritize critical issues for Android apps
     complexity: 2
@@ -473,4 +473,13 @@ formatting:
   MaximumLineLength:
     active: true
     maxLineLength: 120
-# Custom rule sets can be added here for specific espresso timer patterns
+
+Compose:
+  active: true
+  CompositionLocalAllowlist:
+    active: true
+    allowedCompositionLocals: LocalZoneColors,LocalSpacing,LocalIsLandscape
+  Material2:
+    active: true
+  UnstableCollections:
+    active: false # Project does not use kotlinx-collections-immutable

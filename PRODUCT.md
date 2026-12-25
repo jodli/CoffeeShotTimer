@@ -29,8 +29,8 @@ Achievements and streaks (added in 2.1.0) stay, but as a light side feature. The
 
 ## Capabilities and Constraints
 
-- **Fully offline.** No INTERNET permission, no accounts, no analytics, no crash reporting. Only VIBRATE and CAMERA permissions. Rules out cloud sync and any remote feature unless this decision is revisited.
-- **English and German parity.** Every user-facing string ships in both `values/` and `values-de/`.
+- **Fully offline.** No `INTERNET` permission, no accounts, no analytics, no crash reporting. Only `VIBRATE` and `CAMERA` permissions. Rules out cloud sync and any remote feature unless this decision is revisited.
+- **English, German, and Italian parity.** Every user-facing string ships in `values/`, `values-de/`, and `values-it/`. No hardcoded UI strings.
 - **Free and open source.** No paywall or premium tier. Donations via Buy Me a Coffee only.
 - Recommendations are rule-based, not ML. Don't describe them as AI.
 - No export/import exists today.
@@ -47,7 +47,7 @@ Achievements and streaks (added in 2.1.0) stay, but as a light side feature. The
 ## Evidence on Hand
 
 - Localized screenshots, 10 per language: `docs/en-US/`, `docs/de-DE/` (regenerated with `update-screenshots.sh`).
-- Product spec and principles: `docs/specs/product.md`, `.kiro/steering/product.md`.
+- Product spec and principles: `docs/specs/product.md`.
 - Release history: `CHANGELOG.md`.
 - No user testimonials, ratings, download numbers or measured dial-in results are on hand. Don't invent them.
 
@@ -62,4 +62,4 @@ Achievements and streaks (added in 2.1.0) stay, but as a light side feature. The
 ## Accessibility & Inclusion
 
 - Touch targets at least 48dp and haptic feedback on the recording flow, because it is used at the machine with wet hands. Current practice, not yet formalized as a requirement.
-- Content descriptions for interactive and status elements (`cd_*` strings) in both languages.
+- Content descriptions for interactive and status elements (`cd_*` strings) in all supported locales (`en`, `de`, `it`).

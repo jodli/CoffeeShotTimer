@@ -8,12 +8,29 @@
     <ID>ComplexCondition:EquipmentSetupFlowViewModel.kt$EquipmentSetupFlowViewModel$grinderMin == null || grinderMax == null || grinderStepSize == null || coffeeInMin == null || coffeeInMax == null || coffeeOutMin == null || coffeeOutMax == null</ID>
     <ID>ComplexCondition:EquipmentSetupFlowViewModel.kt$EquipmentSetupFlowViewModel$inMin != null &amp;&amp; inMax != null &amp;&amp; outMin != null &amp;&amp; outMax != null</ID>
     <ID>ComplexCondition:ShotRecordingViewModel.kt$ShotRecordingViewModel$bean == null || weightIn == null || weightOut == null || grinder.isBlank()</ID>
-    <ID>ComplexInterface:ShotDao.kt$ShotDao</ID>
+    <ID>ComposableParamOrder:BasketSetup.kt$BasketSetup</ID>
+    <ID>ComposableParamOrder:GrinderScaleSetup.kt$GrinderScaleSetup</ID>
+    <ID>ComposableParamOrder:LandscapeComponents.kt$LandscapeContainer</ID>
+    <ID>ComposableParamOrder:PhotoComponents.kt$BeanPhotoSection</ID>
+    <ID>ComposableParamOrder:PhotoComponents.kt$PhotoActionItem</ID>
+    <ID>ComposableParamOrder:PhotoComponents.kt$PhotoActionSheet</ID>
+    <ID>ComposableParamOrder:PhotoComponents.kt$PhotoErrorState</ID>
+    <ID>ComposableParamOrder:PhotoComponents.kt$PhotoPreview</ID>
+    <ID>ComposableParamOrder:PhotoComponents.kt$PhotoViewer</ID>
+    <ID>ComposableParamOrder:ShotRecordedDialog.kt$ShotRecordedDialog</ID>
+    <ID>ComposableParamOrder:StepSizeSelector.kt$StepSizeSelector</ID>
+    <ID>ComposableParamOrder:TasteFeedbackEditor.kt$TasteFeedbackEditSheet</ID>
+    <ID>ComposableParamOrder:TasteMark.kt$TasteMark</ID>
+    <ID>ComposableParamOrder:TasteUtils.kt$TastePrimaryButtonRow</ID>
+    <ID>ContentSlotReused:DebugTapDetector.kt$content</ID>
     <ID>CyclomaticComplexMethod:DomainErrorTranslator.kt$DomainErrorTranslator$fun translate(errorCode: DomainErrorCode, details: String? = null): String</ID>
     <ID>CyclomaticComplexMethod:PhotoStorageManagerImpl.kt$PhotoStorageManagerImpl$override suspend fun compressImage(imageUri: Uri): Result&lt;Uri&gt;</ID>
-    <ID>CyclomaticComplexMethod:ShotHistoryScreen.kt$private fun getActiveFilterTexts( filter: ShotHistoryFilter, availableBeans: List&lt;com.jodli.coffeeshottimer.data.model.Bean&gt; ): List&lt;String&gt;</ID>
     <ID>ExplicitGarbageCollectionCall:MemoryOptimizer.kt$MemoryOptimizer$gc()</ID>
     <ID>Filename:package-info.kt$com.jodli.coffeeshottimer.ui.components.analytics.package-info.kt</ID>
+    <ID>LambdaParameterInRestartableEffect:AddEditBeanScreen.kt$onNavigateBack</ID>
+    <ID>LambdaParameterInRestartableEffect:AddEditBeanScreen.kt$onSubmit</ID>
+    <ID>LambdaParameterInRestartableEffect:DebugDialog.kt$onDismiss</ID>
+    <ID>LambdaParameterInRestartableEffect:ShotHistoryScreen.kt$onLoadMore</ID>
     <ID>LargeClass:ShotHistoryViewModel.kt$ShotHistoryViewModel : ViewModel</ID>
     <ID>LargeClass:ShotHistoryViewModelTest.kt$ShotHistoryViewModelTest</ID>
     <ID>LargeClass:ShotRecordingViewModel.kt$ShotRecordingViewModel : ViewModel</ID>
@@ -22,7 +39,6 @@
     <ID>LongMethod:ShotDetailsScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun ShotDetailsScreen( shotId: String, onNavigateBack: () -&gt; Unit = {}, onNavigateToShot: (String) -&gt; Unit = {}, viewModel: ShotDetailsViewModel = hiltViewModel() )</ID>
     <ID>LongMethod:ShotHistoryFilterDialog.kt$@Composable fun ShotHistoryFilterDialog( currentFilter: ShotHistoryFilter, availableBeans: List&lt;Bean&gt;, onApplyFilter: (ShotHistoryFilter) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
     <ID>LongMethod:ShotRecordedDialog.kt$@Composable fun ShotRecordedDialog( brewRatio: String, extractionTime: String, suggestedTaste: TastePrimary? = null, grindAdjustment: GrindAdjustmentRecommendation? = null, onTasteSelected: ((TastePrimary?, TasteSecondary?) -&gt; Unit)? = null, // Reactive UI updates onSubmit: ((TastePrimary?, TasteSecondary?) -&gt; Unit)? = null, // Save to database onDismiss: () -&gt; Unit, onViewDetails: (() -&gt; Unit)? = null, modifier: Modifier = Modifier )</ID>
-    <ID>LongMethod:TimerCircle.kt$@Composable fun ManualTimerCircle( size: Dp, fontSize: TextUnit, manualTimeSeconds: Int, onTimeChange: (Int) -&gt; Unit, onTapToEdit: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongParameterList:PersistentGrindRecommendationTest.kt$PersistentGrindRecommendationTest$( beanId: String = "test_bean", suggestedGrindSetting: String = "5.5", adjustmentDirection: AdjustmentDirection = AdjustmentDirection.FINER, reason: String = "Test reason", recommendedDose: Double = 18.0, targetExtractionTime: IntRange = 25..30, timestamp: LocalDateTime = LocalDateTime.now(), wasFollowed: Boolean = false, basedOnTaste: Boolean = true, confidence: ConfidenceLevel = ConfidenceLevel.HIGH )</ID>
     <ID>LongParameterList:ShotRecordingViewModel.kt$ShotRecordingViewModel$( private val recordShotUseCase: RecordShotUseCase, private val getShotDetailsUseCase: GetShotDetailsUseCase, private val recordTasteFeedbackUseCase: RecordTasteFeedbackUseCase, private val calculateGrindAdjustmentUseCase: CalculateGrindAdjustmentUseCase, private val manageGrindRecommendationUseCase: ManageGrindRecommendationUseCase, private val beanRepository: BeanRepository, private val shotRepository: ShotRepository, private val domainErrorTranslator: DomainErrorTranslator, private val stringResourceProvider: StringResourceProvider, private val validationStringProvider: ValidationStringProvider, private val grinderConfigRepository: com.jodli.coffeeshottimer.data.repository.GrinderConfigRepository, private val basketConfigRepository: com.jodli.coffeeshottimer.data.repository.BasketConfigRepository, @param:ApplicationContext private val context: Context, private val savedStateHandle: SavedStateHandle )</ID>
     <ID>MagicNumber:AppDatabase.kt$AppDatabase.Companion.&lt;no name provided&gt;$3</ID>
@@ -38,31 +54,11 @@
     <ID>MagicNumber:BasketConfiguration.kt$BasketConfiguration$5f</ID>
     <ID>MagicNumber:BasketConfiguration.kt$BasketConfiguration$80f</ID>
     <ID>MagicNumber:Bean.kt$Bean$100</ID>
-    <ID>MagicNumber:Bean.kt$Bean$21</ID>
     <ID>MagicNumber:Bean.kt$Bean$365</ID>
-    <ID>MagicNumber:Bean.kt$Bean$4</ID>
     <ID>MagicNumber:Bean.kt$Bean$500</ID>
-    <ID>MagicNumber:BeanRepository.kt$BeanRepository$50</ID>
     <ID>MagicNumber:CoffeeShotTimerApplication.kt$CoffeeShotTimerApplication$0.25</ID>
     <ID>MagicNumber:CoffeeShotTimerApplication.kt$CoffeeShotTimerApplication$1024</ID>
     <ID>MagicNumber:CoffeeShotTimerApplication.kt$CoffeeShotTimerApplication$50</ID>
-    <ID>MagicNumber:Color.kt$0xFF2A2520</ID>
-    <ID>MagicNumber:Color.kt$0xFF2C2418</ID>
-    <ID>MagicNumber:Color.kt$0xFF3A322C</ID>
-    <ID>MagicNumber:Color.kt$0xFF4CAF50</ID>
-    <ID>MagicNumber:Color.kt$0xFF6B5446</ID>
-    <ID>MagicNumber:Color.kt$0xFF8B6F5C</ID>
-    <ID>MagicNumber:Color.kt$0xFF9E9E9E</ID>
-    <ID>MagicNumber:Color.kt$0xFFC8B8A8</ID>
-    <ID>MagicNumber:Color.kt$0xFFD4A574</ID>
-    <ID>MagicNumber:Color.kt$0xFFF5EDE4</ID>
-    <ID>MagicNumber:Color.kt$0xFFFF5722</ID>
-    <ID>MagicNumber:Color.kt$0xFFFF8C42</ID>
-    <ID>MagicNumber:Color.kt$0xFFFF9800</ID>
-    <ID>MagicNumber:Color.kt$0xFFFFA055</ID>
-    <ID>MagicNumber:Color.kt$0xFFFFA726</ID>
-    <ID>MagicNumber:Color.kt$0xFFFFB380</ID>
-    <ID>MagicNumber:Color.kt$0xFFFFF8F0</ID>
     <ID>MagicNumber:DatabasePopulator.kt$DatabasePopulator$0.7f</ID>
     <ID>MagicNumber:DatabasePopulator.kt$DatabasePopulator$10</ID>
     <ID>MagicNumber:DatabasePopulator.kt$DatabasePopulator$12</ID>
@@ -86,34 +82,16 @@
     <ID>MagicNumber:DebugTapDetector.kt$3000</ID>
     <ID>MagicNumber:DebugTapDetector.kt$5</ID>
     <ID>MagicNumber:DomainErrorTranslator.kt$DomainErrorTranslator$5</ID>
-    <ID>MagicNumber:EquipmentSetupFlow.kt$EquipmentSetupFlowNavigator$3</ID>
-    <ID>MagicNumber:EquipmentSetupFlow.kt$EquipmentSetupFlowNavigator$4</ID>
-    <ID>MagicNumber:EquipmentSetupFlowScreen.kt$3</ID>
-    <ID>MagicNumber:EquipmentSetupFlowScreen.kt$4</ID>
     <ID>MagicNumber:EquipmentSetupSummaryScreen.kt$10</ID>
     <ID>MagicNumber:EquipmentSetupSummaryScreen.kt$14</ID>
     <ID>MagicNumber:EquipmentSetupSummaryScreen.kt$20</ID>
-    <ID>MagicNumber:GetActiveBeansUseCase.kt$GetActiveBeansUseCase$14</ID>
-    <ID>MagicNumber:GetActiveBeansUseCase.kt$GetActiveBeansUseCase$15</ID>
-    <ID>MagicNumber:GetActiveBeansUseCase.kt$GetActiveBeansUseCase$30</ID>
-    <ID>MagicNumber:GetActiveBeansUseCase.kt$GetActiveBeansUseCase$31</ID>
-    <ID>MagicNumber:GetActiveBeansUseCase.kt$GetActiveBeansUseCase$4</ID>
-    <ID>MagicNumber:GetActiveBeansUseCase.kt$GetActiveBeansUseCase$60</ID>
-    <ID>MagicNumber:GetBeanHistoryUseCase.kt$GetBeanHistoryUseCase$30</ID>
     <ID>MagicNumber:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$0.3</ID>
     <ID>MagicNumber:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$0.5</ID>
     <ID>MagicNumber:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$1.5</ID>
     <ID>MagicNumber:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$25</ID>
     <ID>MagicNumber:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$3.0</ID>
     <ID>MagicNumber:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$5</ID>
-    <ID>MagicNumber:GetShotHistoryUseCase.kt$GetShotHistoryUseCase$1.5</ID>
-    <ID>MagicNumber:GetShotHistoryUseCase.kt$GetShotHistoryUseCase$25</ID>
-    <ID>MagicNumber:GetShotHistoryUseCase.kt$GetShotHistoryUseCase$3.0</ID>
-    <ID>MagicNumber:GetShotHistoryUseCase.kt$GetShotHistoryUseCase$30</ID>
     <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$1.5</ID>
-    <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$10.0</ID>
-    <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$100</ID>
-    <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$100.0</ID>
     <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$2.5</ID>
     <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$20</ID>
     <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$24</ID>
@@ -121,11 +99,7 @@
     <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$3.0</ID>
     <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$30</ID>
     <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$35</ID>
-    <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$4</ID>
-    <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$50</ID>
     <ID>MagicNumber:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$7</ID>
-    <ID>MagicNumber:GetTastePreselectionUseCase.kt$GetTastePreselectionUseCase$25.0</ID>
-    <ID>MagicNumber:GetTastePreselectionUseCase.kt$GetTastePreselectionUseCase$30.0</ID>
     <ID>MagicNumber:GrinderConfiguration.kt$GrinderConfiguration$0.01</ID>
     <ID>MagicNumber:GrinderConfiguration.kt$GrinderConfiguration$10</ID>
     <ID>MagicNumber:GrinderConfiguration.kt$GrinderConfiguration$10.0</ID>
@@ -138,40 +112,24 @@
     <ID>MagicNumber:GuidedBeanCreationScreen.kt$0.6f</ID>
     <ID>MagicNumber:GuidedBeanCreationScreen.kt$0.7f</ID>
     <ID>MagicNumber:GuidedBeanCreationScreen.kt$GuidedBeanCreationPreviewData$7</ID>
-    <ID>MagicNumber:GuidedBeanCreationViewModel.kt$GuidedBeanCreationViewModel$100</ID>
-    <ID>MagicNumber:GuidedBeanCreationViewModel.kt$GuidedBeanCreationViewModel$21</ID>
-    <ID>MagicNumber:GuidedBeanCreationViewModel.kt$GuidedBeanCreationViewModel$365</ID>
-    <ID>MagicNumber:GuidedBeanCreationViewModel.kt$GuidedBeanCreationViewModel$4</ID>
     <ID>MagicNumber:IntroductionScreen.kt$0.3f</ID>
     <ID>MagicNumber:IntroductionScreen.kt$0.7f</ID>
-    <ID>MagicNumber:LandscapeComponents.kt$0.5f</ID>
     <ID>MagicNumber:ManageGrindRecommendationUseCase.kt$ManageGrindRecommendationUseCase$18.0</ID>
     <ID>MagicNumber:MemoryOptimizer.kt$MemoryOptimizer$80.0</ID>
-    <ID>MagicNumber:PersistentGrindRecommendation.kt$PersistentGrindRecommendation$7</ID>
     <ID>MagicNumber:PersistentGrindRecommendation.kt$PersistentGrindRecommendation.Companion$25</ID>
     <ID>MagicNumber:PersistentGrindRecommendation.kt$PersistentGrindRecommendation.Companion$30</ID>
-    <ID>MagicNumber:PhotoCaptureManagerImpl.kt$PhotoCaptureManagerImpl$1000</ID>
-    <ID>MagicNumber:PhotoCaptureManagerImpl.kt$PhotoCaptureManagerImpl$24</ID>
-    <ID>MagicNumber:PhotoCaptureManagerImpl.kt$PhotoCaptureManagerImpl$60</ID>
     <ID>MagicNumber:PhotoComponents.kt$16f</ID>
     <ID>MagicNumber:PhotoComponents.kt$9f</ID>
     <ID>MagicNumber:PhotoStorageManagerImpl.kt$PhotoStorageManagerImpl$1024</ID>
     <ID>MagicNumber:PhotoStorageManagerImpl.kt$PhotoStorageManagerImpl$180f</ID>
     <ID>MagicNumber:PhotoStorageManagerImpl.kt$PhotoStorageManagerImpl$270f</ID>
     <ID>MagicNumber:PhotoStorageManagerImpl.kt$PhotoStorageManagerImpl$90f</ID>
-    <ID>MagicNumber:RecordShotScreen.kt$0.22f</ID>
     <ID>MagicNumber:RecordShotScreen.kt$0.45f</ID>
     <ID>MagicNumber:RecordShotScreen.kt$0.55f</ID>
-    <ID>MagicNumber:RecordShotScreen.kt$0.7f</ID>
-    <ID>MagicNumber:RecordShotScreen.kt$48f</ID>
-    <ID>MagicNumber:RecordShotScreen.kt$96f</ID>
     <ID>MagicNumber:RecordShotUseCase.kt$RecordShotUseCase$1.5</ID>
     <ID>MagicNumber:RecordShotUseCase.kt$RecordShotUseCase$100</ID>
     <ID>MagicNumber:RecordShotUseCase.kt$RecordShotUseCase$1000</ID>
-    <ID>MagicNumber:RecordShotUseCase.kt$RecordShotUseCase$25</ID>
     <ID>MagicNumber:RecordShotUseCase.kt$RecordShotUseCase$3.0</ID>
-    <ID>MagicNumber:RecordShotUseCase.kt$RecordShotUseCase$30</ID>
-    <ID>MagicNumber:RecordShotUseCase.kt$RecordShotUseCase$60</ID>
     <ID>MagicNumber:Shot.kt$Shot$0.1</ID>
     <ID>MagicNumber:Shot.kt$Shot$1.5</ID>
     <ID>MagicNumber:Shot.kt$Shot$100</ID>
@@ -191,81 +149,36 @@
     <ID>MagicNumber:ShotHistoryFilterDialog.kt$24</ID>
     <ID>MagicNumber:ShotHistoryFilterDialog.kt$59</ID>
     <ID>MagicNumber:ShotHistoryFilterDialog.kt$60</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$0.25f</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$0.5f</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$1.5</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$100</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$15.0</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$20</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$20.0</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$25</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$25.0</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$3</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$3.0</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$30</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$4</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$40</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$60</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$60.0</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$80</ID>
-    <ID>MagicNumber:ShotHistoryScreen.kt$999</ID>
     <ID>MagicNumber:ShotHistoryViewModel.kt$ShotHistoryViewModel$100</ID>
     <ID>MagicNumber:ShotHistoryViewModel.kt$ShotHistoryViewModel$200</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$0.5f</ID>
-    <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$1.5</ID>
-    <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$10</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$1000L</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$100L</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$10f</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$20.0f</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$22f</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$24</ID>
-    <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$3</ID>
-    <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$3.0</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$30000L</ID>
-    <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$3000L</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$55f</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$5f</ID>
     <ID>MagicNumber:ShotRecordingViewModel.kt$ShotRecordingViewModel$60</ID>
     <ID>MagicNumber:TasteUtils.kt$TasteUtils$25</ID>
     <ID>MagicNumber:TasteUtils.kt$TasteUtils$30</ID>
-    <ID>MagicNumber:TimerCircle.kt$0.5f</ID>
-    <ID>MagicNumber:TimerCircle.kt$0.9f</ID>
-    <ID>MagicNumber:TimerCircle.kt$1000f</ID>
-    <ID>MagicNumber:TimerCircle.kt$16</ID>
-    <ID>MagicNumber:TimerCircle.kt$180f</ID>
-    <ID>MagicNumber:TimerCircle.kt$2000</ID>
-    <ID>MagicNumber:TimerCircle.kt$24f</ID>
-    <ID>MagicNumber:TimerCircle.kt$360f</ID>
-    <ID>MagicNumber:TimerCircle.kt$40f</ID>
-    <ID>MagicNumber:TimerCircle.kt$60000</ID>
-    <ID>MagicNumber:TimerCircle.kt$60000f</ID>
-    <ID>MagicNumber:TimerCircle.kt$90f</ID>
-    <ID>MagicNumber:TimerScaleMapper.kt$TimerScaleMapper$180f</ID>
-    <ID>MagicNumber:TimerScaleMapper.kt$TimerScaleMapper$270f</ID>
     <ID>MagicNumber:TimerScaleMapper.kt$TimerScaleMapper$360f</ID>
-    <ID>MagicNumber:TimerScaleMapper.kt$TimerScaleMapper$90f</ID>
-    <ID>MagicNumber:ValidationComponents.kt$ValidationUtils$100</ID>
     <ID>MagicNumber:ValidationComponents.kt$ValidationUtils$365</ID>
     <ID>MagicNumber:ValidationExtensions.kt$0.8</ID>
     <ID>MagicNumber:ValidationExtensions.kt$30</ID>
-    <ID>MagicNumber:ValidationExtensions.kt$90</ID>
     <ID>MatchingDeclarationName:TrendLineGraph.kt$TrendDataPoint</ID>
     <ID>MatchingDeclarationName:ValidationComponents.kt$ValidationUtils</ID>
     <ID>MaximumLineLength:AddEditBeanViewModel.kt$AddEditBeanViewModel$ </ID>
     <ID>MaximumLineLength:AppDatabase.kt$AppDatabase.Companion.&lt;no name provided&gt;$ </ID>
-    <ID>MaximumLineLength:BasketSettingsViewModel.kt$BasketSettingsViewModel$ </ID>
     <ID>MaximumLineLength:BasketSettingsScreen.kt$ </ID>
+    <ID>MaximumLineLength:BasketSettingsViewModel.kt$BasketSettingsViewModel$ </ID>
     <ID>MaximumLineLength:BeanManagementViewModelTest.kt$BeanManagementViewModelTest$ </ID>
-    <ID>MaximumLineLength:BeanRepositoryTest.kt$BeanRepositoryTest$ </ID>
     <ID>MaximumLineLength:CommonComponents.kt$ </ID>
     <ID>MaximumLineLength:DebugViewModel.kt$DebugViewModel$ </ID>
     <ID>MaximumLineLength:EquipmentSettingsViewModel.kt$EquipmentSettingsViewModel$ </ID>
-    <ID>MaximumLineLength:GetActiveBeansUseCase.kt$GetActiveBeansUseCase$ </ID>
-    <ID>MaximumLineLength:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$ </ID>
-    <ID>MaximumLineLength:GetShotHistoryUseCaseTest.kt$GetShotHistoryUseCaseTest$ </ID>
     <ID>MaximumLineLength:GrinderSettingsScreen.kt$ </ID>
-    <ID>MaximumLineLength:GrinderConfigRepository.kt$GrinderConfigRepository$ </ID>
     <ID>MaximumLineLength:ManageGrindRecommendationUseCaseTest.kt$ManageGrindRecommendationUseCaseTest$ </ID>
     <ID>MaximumLineLength:OnboardingManager.kt$OnboardingProgress$ </ID>
     <ID>MaximumLineLength:OnboardingRoutingIntegrationTest.kt$OnboardingRoutingIntegrationTest$ </ID>
@@ -276,7 +189,25 @@
     <ID>MaximumLineLength:ShotHistoryViewModel.kt$ShotHistoryViewModel$ </ID>
     <ID>MaximumLineLength:ShotHistoryViewModelTest.kt$ShotHistoryViewModelTest$ </ID>
     <ID>MaximumLineLength:ShotRecordingViewModel.kt$ShotRecordingViewModel$ </ID>
-    <ID>MaximumLineLength:ValidationComponents.kt$ </ID>
+    <ID>ModifierMissing:AddEditBeanScreen.kt$AddEditBeanScreen</ID>
+    <ID>ModifierMissing:BottomNavigationBar.kt$BottomNavigationBar</ID>
+    <ID>ModifierMissing:DebugTapDetector.kt$DebugTapDetector</ID>
+    <ID>ModifierMissing:EquipmentSetupFlowScreen.kt$EquipmentSetupFlowScreen</ID>
+    <ID>ModifierMissing:GuidedBeanCreationScreen.kt$GuidedBeanCreationLandscapeLayout</ID>
+    <ID>ModifierMissing:GuidedBeanCreationScreen.kt$GuidedBeanCreationPortraitLayout</ID>
+    <ID>ModifierMissing:GuidedBeanCreationScreen.kt$GuidedBeanCreationScreen</ID>
+    <ID>ModifierMissing:IntroductionScreen.kt$IntroductionScreen</ID>
+    <ID>ModifierMissing:MainActivity.kt$EspressoShotTrackerApp</ID>
+    <ID>ModifierMissing:NavigationRail.kt$AppNavigationRail</ID>
+    <ID>ModifierMissing:ShotDetailsScreen.kt$ShotDetailsScreen</ID>
+    <ID>ModifierMissing:ShotHistoryScreen.kt$ShotHistoryScreen</ID>
+    <ID>ModifierNotUsedAtRoot:ShotHistoryScreen.kt$modifier = modifier.fillMaxSize()</ID>
+    <ID>ModifierReused:ShotHistoryScreen.kt$Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyState( icon = Icons.AutoMirrored.Filled.List, title = if (currentFilter.hasFilters()) { stringResource(R.string.cd_no_shots) } else { stringResource(R.string.cd_no_shots_recorded) }, description = if (currentFilter.hasFilters()) { stringResource(R.string.text_search_beans_hint) } else { stringResource(R.string.text_record_shots_analysis) } ) }</ID>
+    <ID>ModifierReused:ShotHistoryScreen.kt$Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ErrorState( title = stringResource(R.string.error_loading_shots), message = uiState.error ?: "Unknown error occurred", onRetry = onRefreshData ) }</ID>
+    <ID>ModifierReused:ShotHistoryScreen.kt$Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator(message = stringResource(R.string.loading_shot_history)) }</ID>
+    <ID>ModifierReused:ShotHistoryScreen.kt$Column( modifier = modifier .fillMaxSize() .padding(contentPadding) ) { FilterAndViewBar( currentFilter = currentFilter, showAnalysis = uiState.showAnalysis, onToggleAnalysisView = onToggleAnalysisView, onShowFilterDialog = onShowFilterDialog, onClearFilters = onClearFilters, modifier = Modifier.fillMaxWidth() ) Spacer(modifier = Modifier.height(LocalSpacing.current.medium)) when { uiState.isLoading -&gt; { Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator(message = stringResource(R.string.loading_shot_history)) } } uiState.error != null -&gt; { Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ErrorState( title = stringResource(R.string.error_loading_shots), message = uiState.error ?: "Unknown error occurred", onRetry = onRefreshData ) } } uiState.isEmpty -&gt; { Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyState( icon = Icons.AutoMirrored.Filled.List, title = if (currentFilter.hasFilters()) { stringResource(R.string.cd_no_shots) } else { stringResource(R.string.cd_no_shots_recorded) }, description = if (currentFilter.hasFilters()) { stringResource(R.string.text_search_beans_hint) } else { stringResource(R.string.text_record_shots_analysis) } ) } } uiState.showAnalysis -&gt; { ShotAnalysisView( uiState = uiState, currentFilter = currentFilter, modifier = Modifier.fillMaxSize() ) } else -&gt; { ShotLedgerList( uiState = uiState, getBeanName = getBeanName, getAchievementForShot = getAchievementForShot, onShotClick = onShotClick, onLoadMore = onLoadMore, modifier = Modifier.fillMaxSize() ) } } }</ID>
+    <ID>MultipleEmitters:AddEditBeanScreen.kt$FormActions</ID>
+    <ID>MultipleEmitters:ShotHistoryScreen.kt$ShotAnalysisView</ID>
     <ID>NestedBlockDepth:UpdateBeanUseCase.kt$UpdateBeanUseCase$suspend fun getBeanForEditing(beanId: String): Result&lt;Bean&gt;</ID>
     <ID>NoWildcardImports:AddBeanUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:AddPhotoToBeanUseCaseTest.kt$import org.junit.Assert.*</ID>
@@ -289,18 +220,15 @@
     <ID>NoWildcardImports:CalculateGrindAdjustmentUseCase.kt$import com.jodli.coffeeshottimer.domain.model.*</ID>
     <ID>NoWildcardImports:CalculateGrindAdjustmentUseCaseTest.kt$import com.jodli.coffeeshottimer.domain.model.*</ID>
     <ID>NoWildcardImports:CalculateGrindAdjustmentUseCaseTest.kt$import org.junit.Assert.*</ID>
-    <ID>NoWildcardImports:ExampleUnitTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GetActiveBeansUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GetBeanHistoryUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GetShotDetailsUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GetShotHistoryUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GetShotStatisticsUseCaseTest.kt$import org.junit.Assert.*</ID>
-    <ID>NoWildcardImports:GetTastePreselectionUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GrindRecommendationPreferencesTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GrinderConfigDaoTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GrinderConfigRepositoryTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:GrinderConfigurationTest.kt$import org.junit.Assert.*</ID>
-    <ID>NoWildcardImports:GuidedBeanCreationViewModelTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:ManageGrindRecommendationUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:NavigationTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:OnboardingPreferencesTest.kt$import org.junit.Assert.*</ID>
@@ -330,30 +258,38 @@
     <ID>NoWildcardImports:TasteUtils.kt$import androidx.compose.material3.*</ID>
     <ID>NoWildcardImports:UpdateBeanUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:ValidationExtensionsTest.kt$import org.junit.Assert.*</ID>
+    <ID>ParameterNaming:AddEditBeanScreen.kt$onDateSelected</ID>
+    <ID>ParameterNaming:BasketSetup.kt$onPresetSelected</ID>
+    <ID>ParameterNaming:BasketSetupStepScreen.kt$onPresetSelected</ID>
+    <ID>ParameterNaming:DebugTapDetector.kt$onDebugActivated</ID>
+    <ID>ParameterNaming:GrinderScaleSetup.kt$onPresetSelected</ID>
+    <ID>ParameterNaming:GrinderScaleSetup.kt$onStepSizePresetSelected</ID>
+    <ID>ParameterNaming:GrinderSetupStepScreen.kt$onPresetSelected</ID>
+    <ID>ParameterNaming:GrinderSetupStepScreen.kt$onStepSizePresetSelected</ID>
+    <ID>ParameterNaming:RecordShotScreen.kt$onRecordShot</ID>
+    <ID>ParameterNaming:ShotDetailsScreen.kt$onNavigateToShot</ID>
+    <ID>ParameterNaming:ShotHistoryFilterDialog.kt$onDateSelected</ID>
+    <ID>ParameterNaming:ShotRecordedDialog.kt$onTasteSelected</ID>
+    <ID>ParameterNaming:StepSizeSelector.kt$onPresetSelected</ID>
+    <ID>ParameterNaming:TasteUtils.kt$onSecondarySelected</ID>
+    <ID>ParameterNaming:TasteUtils.kt$onTasteSelected</ID>
+    <ID>PreviewPublic:AnalysisSections.kt$AnalysisSectionsPreview</ID>
+    <ID>PreviewPublic:GuidedBeanCreationScreen.kt$GuidedBeanCreationScreenEducationPreview</ID>
+    <ID>PreviewPublic:GuidedBeanCreationScreen.kt$GuidedBeanCreationScreenSuccessPreview</ID>
+    <ID>PreviewPublic:TasteFeedbackEditor.kt$TasteFeedbackEditSheetPreview</ID>
+    <ID>PreviewPublic:TasteMark.kt$TasteMarkPreview</ID>
     <ID>ReturnCount:AddPhotoToBeanUseCase.kt$AddPhotoToBeanUseCase$suspend fun execute(beanId: String, imageUri: Uri): Result&lt;String&gt;</ID>
     <ID>ReturnCount:BasketConfigRepository.kt$BasketConfigRepository$suspend fun saveConfig(config: BasketConfiguration): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:BasketConfigRepository.kt$BasketConfigRepository$suspend fun setActiveConfig(configId: String): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:BasketConfigRepository.kt$BasketConfigRepository$suspend fun updateConfig(config: BasketConfiguration): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:BasketConfigRepository.kt$BasketConfigRepository$suspend fun validateConfig(config: BasketConfiguration): ValidationResult</ID>
     <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun addBean(bean: Bean): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun addPhotoToBean(beanId: String, imageUri: Uri): Result&lt;String&gt;</ID>
-    <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun getBeanPhoto(beanId: String): Result&lt;File?&gt;</ID>
-    <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun removePhotoFromBean(beanId: String): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun setCurrentBean(beanId: String): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun updateBean(bean: Bean): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun updateBeanActiveStatus(beanId: String, isActive: Boolean): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun updateLastGrinderSetting(beanId: String, grinderSetting: String): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:BeanRepository.kt$BeanRepository$suspend fun validateBean(bean: Bean): ValidationResult</ID>
     <ID>ReturnCount:CalculateGrindAdjustmentUseCase.kt$CalculateGrindAdjustmentUseCase$suspend fun calculateAdjustment( currentGrindSetting: String, extractionTimeSeconds: Int, tasteFeedback: TastePrimary? ): Result&lt;GrindAdjustmentRecommendation&gt;</ID>
     <ID>ReturnCount:EquipmentSetupFlowViewModel.kt$EquipmentSetupFlowViewModel$fun navigateForward()</ID>
     <ID>ReturnCount:EquipmentSetupSummaryScreen.kt$@Composable private fun determineBasketType(coffeeInMin: String, coffeeInMax: String): String</ID>
     <ID>ReturnCount:EquipmentSetupSummaryScreen.kt$private fun calculateGrinderSteps(grinderMin: String, grinderMax: String, stepSize: String): Int</ID>
-    <ID>ReturnCount:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$suspend fun compareShotsDetails(shotId1: String, shotId2: String): Result&lt;ShotComparison&gt;</ID>
-    <ID>ReturnCount:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$suspend fun getLastShotForBean(beanId: String): Result&lt;ShotDetails?&gt;</ID>
     <ID>ReturnCount:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$suspend fun getShotDetails(shotId: String): Result&lt;ShotDetails&gt;</ID>
-    <ID>ReturnCount:GrinderConfigRepository.kt$GrinderConfigRepository$suspend fun saveConfig(config: GrinderConfiguration): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:GrinderConfigRepository.kt$GrinderConfigRepository$suspend fun updateConfig(config: GrinderConfiguration): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:GrinderConfigRepository.kt$GrinderConfigRepository$suspend fun validateConfig(config: GrinderConfiguration): ValidationResult</ID>
     <ID>ReturnCount:ManageGrindRecommendationUseCase.kt$ManageGrindRecommendationUseCase$suspend fun saveRecommendation( beanId: String, recommendation: GrindAdjustmentRecommendation, lastShot: Shot ): Result&lt;PersistentGrindRecommendation&gt;</ID>
     <ID>ReturnCount:ManageGrindRecommendationUseCase.kt$ManageGrindRecommendationUseCase$suspend fun updateRecommendationWithTaste( beanId: String, updatedRecommendation: GrindAdjustmentRecommendation, updatedShot: Shot ): Result&lt;PersistentGrindRecommendation&gt;</ID>
     <ID>ReturnCount:RemovePhotoFromBeanUseCase.kt$RemovePhotoFromBeanUseCase$suspend fun execute(beanId: String): Result&lt;Unit&gt;</ID>
@@ -363,25 +299,17 @@
     <ID>ReturnCount:ShotHistoryViewModel.kt$ShotHistoryViewModel$private fun isDialInMilestone(shot: Shot, allShots: List&lt;Shot&gt;): Boolean</ID>
     <ID>ReturnCount:ShotRecordingViewModel.kt$ShotRecordingViewModel$private fun checkIfRecommendationFollowed( currentGrinderSetting: String, recommendation: PersistentGrindRecommendation? ): Boolean</ID>
     <ID>ReturnCount:ShotRepository.kt$ShotRepository$suspend fun recordShot(shot: Shot): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:ShotRepository.kt$ShotRepository$suspend fun updateShot(shot: Shot): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:ShotRepository.kt$ShotRepository$suspend fun updateTasteFeedback( shotId: String, tastePrimary: TastePrimary?, tasteSecondary: TasteSecondary? = null ): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:ShotRepository.kt$ShotRepository$suspend fun validateShot(shot: Shot): ValidationResult</ID>
-    <ID>ReturnCount:UpdateBeanUseCase.kt$UpdateBeanUseCase$suspend fun execute( beanId: String, name: String, roastDate: LocalDate, notes: String = "", isActive: Boolean = true, lastGrinderSetting: String? = null ): Result&lt;Bean&gt;</ID>
-    <ID>ReturnCount:UpdateBeanUseCase.kt$UpdateBeanUseCase$suspend fun updateGrinderSetting( beanId: String, grinderSetting: String ): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:UpdateBeanUseCase.kt$UpdateBeanUseCase$suspend fun validateUpdateParameters( beanId: String, name: String, roastDate: LocalDate, notes: String = "" ): ValidationResult</ID>
     <ID>SpreadOperator:DatabaseModule.kt$DatabaseModule$(*AppDatabase.getAllMigrations())</ID>
     <ID>SwallowedException:AddEditBeanScreen.kt$e: Exception</ID>
     <ID>SwallowedException:AddEditBeanViewModel.kt$AddEditBeanViewModel$e: Exception</ID>
-    <ID>SwallowedException:BasketConfigRepository.kt$BasketConfigRepository$exception: Exception</ID>
     <ID>SwallowedException:BasketSettingsViewModel.kt$BasketSettingsViewModel$exception: Exception</ID>
     <ID>SwallowedException:BeanRepository.kt$BeanRepository$exception: Exception</ID>
     <ID>SwallowedException:Converters.kt$Converters$e: IllegalArgumentException</ID>
     <ID>SwallowedException:EquipmentSetupFlowViewModel.kt$EquipmentSetupFlowViewModel$e: Exception</ID>
     <ID>SwallowedException:EquipmentSetupFlowViewModel.kt$EquipmentSetupFlowViewModel$exception: Exception</ID>
-    <ID>SwallowedException:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$exception: Exception</ID>
     <ID>SwallowedException:GrindRecommendationPreferences.kt$GrindRecommendationPreferences$e: Exception</ID>
-    <ID>SwallowedException:GrinderConfigRepository.kt$GrinderConfigRepository$exception: Exception</ID>
-    <ID>SwallowedException:GuidedBeanCreationViewModel.kt$GuidedBeanCreationViewModel$e: Exception</ID>
     <ID>SwallowedException:MainActivityViewModel.kt$MainActivityViewModel$exception: Exception</ID>
     <ID>SwallowedException:OnboardingPreferences.kt$OnboardingPreferences$e: Exception</ID>
     <ID>SwallowedException:PhotoCaptureManagerImpl.kt$PhotoCaptureManagerImpl$e: Exception</ID>
@@ -404,14 +332,10 @@
     <ID>TooGenericExceptionCaught:EquipmentSettingsViewModel.kt$EquipmentSettingsViewModel$exception: Exception</ID>
     <ID>TooGenericExceptionCaught:EquipmentSetupFlowViewModel.kt$EquipmentSetupFlowViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:EquipmentSetupFlowViewModel.kt$EquipmentSetupFlowViewModel$exception: Exception</ID>
-    <ID>TooGenericExceptionCaught:GetActiveBeansUseCase.kt$GetActiveBeansUseCase$exception: Exception</ID>
-    <ID>TooGenericExceptionCaught:GetBeanHistoryUseCase.kt$GetBeanHistoryUseCase$exception: Exception</ID>
     <ID>TooGenericExceptionCaught:GetShotDetailsUseCase.kt$GetShotDetailsUseCase$exception: Exception</ID>
     <ID>TooGenericExceptionCaught:GetShotStatisticsUseCase.kt$GetShotStatisticsUseCase$exception: Exception</ID>
     <ID>TooGenericExceptionCaught:GrindRecommendationPreferences.kt$GrindRecommendationPreferences$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:GrinderConfigRepository.kt$GrinderConfigRepository$e: Exception</ID>
     <ID>TooGenericExceptionCaught:GrinderConfigRepository.kt$GrinderConfigRepository$exception: Exception</ID>
-    <ID>TooGenericExceptionCaught:GuidedBeanCreationViewModel.kt$GuidedBeanCreationViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MainActivityViewModel.kt$MainActivityViewModel$exception: Exception</ID>
     <ID>TooGenericExceptionCaught:ManageGrindRecommendationUseCase.kt$ManageGrindRecommendationUseCase$exception: Exception</ID>
     <ID>TooGenericExceptionCaught:MemoryOptimizer.kt$MemoryOptimizer$e: Exception</ID>
@@ -431,28 +355,19 @@
     <ID>TooGenericExceptionThrown:AppDatabase.kt$AppDatabase.Companion.&lt;no name provided&gt;$throw RuntimeException("Migration 1-&gt;2 failed: ${e.message}", e)</ID>
     <ID>TooGenericExceptionThrown:AppDatabase.kt$AppDatabase.Companion.&lt;no name provided&gt;$throw RuntimeException("Migration 2-&gt;3 failed: ${e.message}", e)</ID>
     <ID>TooGenericExceptionThrown:AppDatabase.kt$AppDatabase.Companion.&lt;no name provided&gt;$throw RuntimeException("Migration 7-&gt;8 failed: ${e.message}. This migration fixes index issues.", e)</ID>
-    <ID>TooGenericExceptionThrown:DatabasePopulator.kt$DatabasePopulator$throw Exception("Failed to add more shots: ${e.message}", e)</ID>
     <ID>TooGenericExceptionThrown:DatabasePopulator.kt$DatabasePopulator$throw Exception("Failed to clear database: ${e.message}", e)</ID>
     <ID>TooGenericExceptionThrown:DatabasePopulator.kt$DatabasePopulator$throw Exception("Failed to populate database: ${e.message}", e)</ID>
     <ID>TooManyFunctions:AddEditBeanViewModel.kt$AddEditBeanViewModel : ViewModel</ID>
-    <ID>TooManyFunctions:BeanRepository.kt$BeanRepository</ID>
-    <ID>TooManyFunctions:ShotDao.kt$ShotDao</ID>
-    <ID>TooManyFunctions:ShotHistoryScreen.kt$com.jodli.coffeeshottimer.ui.screens.ShotHistoryScreen.kt</ID>
     <ID>TooManyFunctions:ShotHistoryViewModel.kt$ShotHistoryViewModel : ViewModel</ID>
     <ID>TooManyFunctions:ShotRecordingViewModel.kt$ShotRecordingViewModel : ViewModel</ID>
-    <ID>TooManyFunctions:ShotRepository.kt$ShotRepository</ID>
-    <ID>TooManyFunctions:ValidationStringProvider.kt$ValidationStringProvider</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$// Brew ratio constants val MIN_TYPICAL_BREW_RATIO = Companion.MIN_TYPICAL_BREW_RATIO</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$// Text validation constants private val MIN_BEAN_NAME_LENGTH = 2</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$// Time validation constants // NOTE: These are duplicated from companion object for instance access val MIN_EXTRACTION_TIME = Companion.MIN_EXTRACTION_TIME</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$private val MAX_BEAN_NAME_LENGTH = 100</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$val MAX_EXTRACTION_TIME = Companion.MAX_EXTRACTION_TIME</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$val MAX_NOTES_LENGTH = Companion.MAX_NOTES_LENGTH</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$val MAX_TYPICAL_BREW_RATIO = Companion.MAX_TYPICAL_BREW_RATIO</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$val OPTIMAL_BREW_RATIO_MAX = Companion.OPTIMAL_BREW_RATIO_MAX</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$val OPTIMAL_BREW_RATIO_MIN = Companion.OPTIMAL_BREW_RATIO_MIN</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$val OPTIMAL_EXTRACTION_TIME_MAX = Companion.OPTIMAL_EXTRACTION_TIME_MAX</ID>
-    <ID>VariableNaming:ValidationComponents.kt$ValidationUtils$val OPTIMAL_EXTRACTION_TIME_MIN = Companion.OPTIMAL_EXTRACTION_TIME_MIN</ID>
+    <ID>ViewModelForwarding:AddEditBeanScreen.kt$BeanEditorDialogHost( dialogs = dialogs, uiState = uiState, viewModel = viewModel, launchers = launchers )</ID>
+    <ID>ViewModelForwarding:AddEditBeanScreen.kt$BeanPhotoFormSection( uiState = uiState, viewModel = viewModel, dialogs = dialogs )</ID>
+    <ID>ViewModelForwarding:AddEditBeanScreen.kt$BeanStatusSection( uiState = uiState, viewModel = viewModel, dialogs = dialogs )</ID>
+    <ID>ViewModelForwarding:AddEditBeanScreen.kt$LandscapeBeanForm( uiState = uiState, viewModel = viewModel, isOnboardingMode = isOnboardingMode, dialogs = dialogs, onNavigateBack = onNavigateBack )</ID>
+    <ID>ViewModelForwarding:AddEditBeanScreen.kt$PortraitBeanForm( uiState = uiState, viewModel = viewModel, isOnboardingMode = isOnboardingMode, dialogs = dialogs, onNavigateBack = onNavigateBack )</ID>
+    <ID>ViewModelForwarding:GuidedBeanCreationScreen.kt$GuidedBeanCreationLandscapeLayout( viewModel = viewModel, onComplete = onComplete, onSkip = onSkip )</ID>
+    <ID>ViewModelForwarding:GuidedBeanCreationScreen.kt$GuidedBeanCreationPortraitLayout( viewModel = viewModel, onComplete = onComplete, onSkip = onSkip )</ID>
+    <ID>ViewModelInjection:AppNavigation.kt$mainActivityViewModel</ID>
     <ID>WildcardImport:CalculateGrindAdjustmentUseCase.kt$import com.jodli.coffeeshottimer.domain.model.*</ID>
     <ID>WildcardImport:ShotRecordedDialog.kt$import androidx.compose.foundation.layout.*</ID>
     <ID>WildcardImport:ShotRecordedDialog.kt$import androidx.compose.material3.*</ID>

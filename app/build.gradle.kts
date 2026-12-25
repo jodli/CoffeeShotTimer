@@ -136,9 +136,13 @@ android {
 
     // Room schema export configuration now via KSP
 
-    // Test configuration
+    // Lint configuration
     lint {
-        error += "StringFormatCount"
+        error += setOf(
+            "StringFormatCount",
+            "UnusedResources",
+            "HardcodedText"
+        )
     }
 
     testOptions {
@@ -302,8 +306,9 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
-    // Detekt formatting plugin for ktlint rules
+    // Detekt plugins (ktlint formatting + Compose static analysis rules)
     detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:${libs.versions.detekt.get()}")
+    detektPlugins(libs.compose.rules.detekt)
 }
 
 // Detekt configuration
