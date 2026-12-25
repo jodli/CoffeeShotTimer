@@ -93,7 +93,7 @@ class ShotRepositoryTest {
     }
 
     @Test
-    fun recordShot_updatesLastGrinderSetting() = runTest {
+    fun recordShot_updatesSuggestedGrinderSetting() = runTest {
         // Given
         val shot = createTestShot(testBean.id, grinderSetting = "16.5")
 
@@ -103,8 +103,8 @@ class ShotRepositoryTest {
         // Then
         assertTrue("Recording shot should succeed", result.isSuccess)
 
-        val updatedBean = beanRepository.getBeanById(testBean.id).getOrNull()
-        assertEquals("Bean's last grinder setting should be updated", "16.5", updatedBean?.lastGrinderSetting)
+        val suggestedGrinder = shotRepository.getSuggestedGrinderSetting(testBean.id).getOrNull()
+        assertEquals("Suggested grinder setting should reflect latest shot", "16.5", suggestedGrinder)
     }
 
     @Test
