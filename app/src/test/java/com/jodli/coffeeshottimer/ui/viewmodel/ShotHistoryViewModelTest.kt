@@ -19,9 +19,16 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.*
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
@@ -62,7 +69,9 @@ class ShotHistoryViewModelTest {
         every { getShotHistoryUseCase.getFilteredShots(any()) } returns flowOf(Result.success(emptyList()))
         coEvery { getShotStatisticsUseCase.getOverallStatistics() } returns Result.success(OverallStatistics.empty())
         coEvery { getShotStatisticsUseCase.getShotTrends(any(), any()) } returns Result.success(ShotTrends.empty())
-        coEvery { getShotStatisticsUseCase.getBrewRatioAnalysis(any()) } returns Result.success(BrewRatioAnalysis.empty())
+        coEvery {
+            getShotStatisticsUseCase.getBrewRatioAnalysis(any())
+        } returns Result.success(BrewRatioAnalysis.empty())
         coEvery {
             getShotStatisticsUseCase.getExtractionTimeAnalysis(any())
         } returns Result.success(ExtractionTimeAnalysis.empty())
@@ -81,7 +90,15 @@ class ShotHistoryViewModelTest {
             stringResourceProvider.getString(com.jodli.coffeeshottimer.R.string.text_inactive_bean)
         } returns "Inactive Bean"
 
-        viewModel = ShotHistoryViewModel(getShotHistoryUseCase, getActiveBeansUseCase, getShotStatisticsUseCase, getShotQualityAnalysisUseCase, memoryOptimizer, stringResourceProvider, domainErrorTranslator)
+        viewModel = ShotHistoryViewModel(
+            getShotHistoryUseCase,
+            getActiveBeansUseCase,
+            getShotStatisticsUseCase,
+            getShotQualityAnalysisUseCase,
+            memoryOptimizer,
+            stringResourceProvider,
+            domainErrorTranslator
+        )
     }
 
     @After
@@ -183,30 +200,6 @@ class ShotHistoryViewModelTest {
     }
 
     @Test
-    fun `setBeanFilter updates bean filter`() = runTest {
-        val beanId = "test-bean-id"
-
-        viewModel.setBeanFilter(beanId)
-
-        val currentFilter = viewModel.currentFilter.value
-        assertEquals(beanId, currentFilter.beanId)
-        assertTrue(currentFilter.hasFilters())
-    }
-
-    @Test
-    fun `setDateRangeFilter updates date range`() = runTest {
-        val startDate = LocalDate.of(2024, 1, 1)
-        val endDate = LocalDate.of(2024, 1, 31)
-
-        viewModel.setDateRangeFilter(startDate, endDate)
-
-        val currentFilter = viewModel.currentFilter.value
-        assertEquals(startDate.atStartOfDay(), currentFilter.startDate)
-        assertEquals(endDate.atTime(23, 59, 59, 999999999), currentFilter.endDate)
-        assertTrue(currentFilter.hasFilters())
-    }
-
-    @Test
     fun `getBeanName returns correct name for existing bean`() = runTest {
         val testBeans = listOf(
             Bean(id = "bean1", name = "Ethiopian Yirgacheffe", roastDate = LocalDate.now().minusDays(7)),
@@ -216,7 +209,15 @@ class ShotHistoryViewModelTest {
         every { getActiveBeansUseCase.execute() } returns flowOf(Result.success(testBeans))
 
         // Recreate viewModel to pick up the new mock
-        viewModel = ShotHistoryViewModel(getShotHistoryUseCase, getActiveBeansUseCase, getShotStatisticsUseCase, getShotQualityAnalysisUseCase, memoryOptimizer, stringResourceProvider, domainErrorTranslator)
+        viewModel = ShotHistoryViewModel(
+            getShotHistoryUseCase,
+            getActiveBeansUseCase,
+            getShotStatisticsUseCase,
+            getShotQualityAnalysisUseCase,
+            memoryOptimizer,
+            stringResourceProvider,
+            domainErrorTranslator
+        )
 
         // Wait for initial data load
         testDispatcher.scheduler.advanceTimeBy(500)
@@ -229,34 +230,6 @@ class ShotHistoryViewModelTest {
     fun `getBeanName returns unknown for non-existing bean`() {
         val beanName = viewModel.getBeanName("non-existing-id")
         assertEquals("Inactive Bean", beanName)
-    }
-
-    @Test
-    fun `toggleOptimalExtractionTimeFilter toggles correctly`() = runTest {
-        // Initially false
-        assertFalse(viewModel.currentFilter.value.onlyOptimalExtractionTime == true)
-
-        // Toggle to true
-        viewModel.toggleOptimalExtractionTimeFilter()
-        assertTrue(viewModel.currentFilter.value.onlyOptimalExtractionTime == true)
-
-        // Toggle back to null/false
-        viewModel.toggleOptimalExtractionTimeFilter()
-        assertFalse(viewModel.currentFilter.value.onlyOptimalExtractionTime == true)
-    }
-
-    @Test
-    fun `toggleTypicalBrewRatioFilter toggles correctly`() = runTest {
-        // Initially false
-        assertFalse(viewModel.currentFilter.value.onlyTypicalBrewRatio == true)
-
-        // Toggle to true
-        viewModel.toggleTypicalBrewRatioFilter()
-        assertTrue(viewModel.currentFilter.value.onlyTypicalBrewRatio == true)
-
-        // Toggle back to null/false
-        viewModel.toggleTypicalBrewRatioFilter()
-        assertFalse(viewModel.currentFilter.value.onlyTypicalBrewRatio == true)
     }
 
     @Test
@@ -362,50 +335,6 @@ class ShotHistoryViewModelTest {
     }
 
     @Test
-    fun `refreshAnalysis reloads data when analysis is shown`() = runTest {
-        val mockStats = OverallStatistics(
-            totalShots = 5,
-            uniqueBeans = 2,
-            avgBrewRatio = 2.0,
-            avgExtractionTime = 25.0,
-            optimalExtractionPercentage = 60.0,
-            typicalRatioPercentage = 70.0,
-            mostUsedGrinderSetting = "12",
-            recentAvgBrewRatio = 2.1,
-            lastShotDate = LocalDateTime.now(),
-            firstShotDate = LocalDateTime.now().minusDays(15)
-        )
-
-        coEvery { getShotStatisticsUseCase.getOverallStatistics() } returns Result.success(mockStats)
-
-        // First show analysis
-        viewModel.toggleAnalysisView()
-        testDispatcher.scheduler.advanceTimeBy(500)
-
-        // Refresh analysis
-        viewModel.refreshAnalysis()
-        testDispatcher.scheduler.advanceTimeBy(500)
-
-        val uiState = viewModel.uiState.value
-        assertEquals(mockStats, uiState.overallStatistics)
-    }
-
-    @Test
-    fun `refreshAnalysis does nothing when analysis is not shown`() = runTest {
-        // Don't show analysis
-        assertFalse(viewModel.uiState.value.showAnalysis)
-
-        // Refresh analysis (should do nothing)
-        viewModel.refreshAnalysis()
-        testDispatcher.scheduler.advanceTimeBy(500)
-
-        val uiState = viewModel.uiState.value
-        assertFalse(uiState.showAnalysis)
-        assertEquals(null, uiState.overallStatistics)
-        assertFalse(uiState.hasAnalysisData)
-    }
-
-    @Test
     fun `hasAnalysisData returns true when any analysis data is present`() = runTest {
         val mockStats = OverallStatistics.empty().copy(totalShots = 1)
         coEvery { getShotStatisticsUseCase.getOverallStatistics() } returns Result.success(mockStats)
@@ -468,11 +397,8 @@ class ShotHistoryViewModelTest {
         )
 
         // Trigger a filter change which restarts reactive collection
-        viewModel.setBeanFilter("test-bean-id")
+        viewModel.applyFilter(ShotHistoryFilter(beanId = "test-bean-id"))
         testDispatcher.scheduler.advanceTimeBy(2000)
-
-        // Then - error should be cleared by reactive updates
-        assertNull("Error should be cleared by reactive updates", viewModel.uiState.value.error)
 
         // Then - error should be cleared by reactive updates
         assertNull("Error should be cleared by reactive updates", viewModel.uiState.value.error)

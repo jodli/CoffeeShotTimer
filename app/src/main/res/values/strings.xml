@@ -81,6 +81,7 @@
     <string name="taste_sour">Sour</string>
     <string name="taste_perfect">Perfect</string>
     <string name="taste_bitter">Bitter</string>
+    <string name="taste_unrated">Unrated</string>
     <string name="taste_weak">Weak</string>
     <string name="taste_strong">Strong</string>
     <string name="text_taste_feedback">Taste Feedback</string>
@@ -126,6 +127,7 @@
     <string name="analytics_trend_stable_text">Stable - consistent performance</string>
     <string name="analytics_trend_declining_format">Declining · −%1$d</string>
     <string name="analytics_trend_insufficient_data">Record %1$d shots to see trends</string>
+    <string name="analytics_trend_insufficient_grind_data">Need %1$d shots with numeric grind settings</string>
 
     <!-- Extraction Quality -->
     <string name="analytics_zone_too_fast">Too Fast (&lt;25s)</string>
@@ -612,7 +614,12 @@
     <string name="format_percent">%1$.0f%%</string>
     <string name="label_recent_shots">Recent shots</string>
     <string name="label_coaching">Coaching</string>
-    <string name="label_quality_trend">Quality trend</string>
+    <string name="label_trends">Trends</string>
+    <string name="trend_metric_score">Score</string>
+    <string name="trend_metric_time">Time</string>
+    <string name="trend_metric_ratio">Ratio</string>
+    <string name="trend_metric_grind">Grind</string>
+    <string name="cd_trend_graph">%1$s trend chart with %2$d shots</string>
     <string name="label_grind_settings">Grind settings</string>
     <string name="analytics_grinder_requires_bean">Filter to a bean to compare grind settings.</string>
     <string name="label_grind_setting_col">Setting</string>

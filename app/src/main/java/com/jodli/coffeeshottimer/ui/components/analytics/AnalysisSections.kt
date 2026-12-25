@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,6 +40,7 @@ import com.jodli.coffeeshottimer.ui.components.RuledRow
 import com.jodli.coffeeshottimer.ui.components.ScoreFigure
 import com.jodli.coffeeshottimer.ui.components.SectionLabel
 import com.jodli.coffeeshottimer.ui.components.ShotChart
+import com.jodli.coffeeshottimer.ui.components.SquareSegmentedSwitch
 import com.jodli.coffeeshottimer.ui.components.ValidationUtils
 import com.jodli.coffeeshottimer.ui.theme.CoffeeShotTimerTheme
 import com.jodli.coffeeshottimer.ui.theme.zoneColors
@@ -96,28 +98,27 @@ private fun CoachingRuledRow(label: String, message: String?) {
     }
 }
 
-/** The control chart of the recent shots, with the zone legend. */
+/** The control chart of the recent shots (chronological), with the zone legend. */
 @Composable
 fun ShotChartSection(
     shots: List<Shot>,
     connect: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val plottedShots = remember(shots) { shots.takeLast(ANALYSIS_CHART_SHOT_LIMIT) }
     Column(modifier = modifier.fillMaxWidth()) {
         SectionLabel(
             text = stringResource(R.string.label_recent_shots),
             trailing = {
                 Text(
-                    text = stringResource(R.string.format_shots_count, shots.size),
+                    text = stringResource(R.string.format_shots_count, plottedShots.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         )
         ShotChart(
-            shots = shots.take(ANALYSIS_CHART_SHOT_LIMIT)
-                .map { ChartShot(seconds = it.extractionTimeSeconds, ratio = it.brewRatio) }
-                .reversed(),
+            shots = plottedShots.map { ChartShot(seconds = it.extractionTimeSeconds, ratio = it.brewRatio) },
             connect = connect,
             modifier = Modifier
                 .fillMaxWidth()
@@ -212,15 +213,31 @@ private fun FigureText(value: String?) {
 private const val RATIO_STABLE_THRESHOLD = 0.1
 private const val TIME_STABLE_THRESHOLD = 2.0
 
-/** Quality trend: one sentence plus the tier-lined graph. */
+/** Multi-metric trends: 30-day summary, segmented switch (Score | Time | Ratio | Grind), and graph. */
 @Composable
-fun QualityTrendSection(
+fun TrendSection(
     trends: ShotTrends?,
-    points: List<TrendDataPoint>,
+    shots: List<Shot>,
+    qualityScores: Map<String, Int>,
+    showGrindMetric: Boolean,
+    selectedMetric: TrendMetric,
+    onSelectMetric: (TrendMetric) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val availableMetrics = remember(showGrindMetric) {
+        if (showGrindMetric) {
+            listOf(TrendMetric.SCORE, TrendMetric.TIME, TrendMetric.RATIO, TrendMetric.GRIND)
+        } else {
+            listOf(TrendMetric.SCORE, TrendMetric.TIME, TrendMetric.RATIO)
+        }
+    }
+    val activeMetric = if (selectedMetric in availableMetrics) selectedMetric else TrendMetric.SCORE
+    val points = remember(shots, qualityScores, activeMetric) {
+        buildTrendPoints(shots, qualityScores, activeMetric)
+    }
+
     Column(modifier = modifier.fillMaxWidth()) {
-        SectionLabel(text = stringResource(R.string.label_quality_trend))
+        SectionLabel(text = stringResource(R.string.label_trends))
         if (trends != null) {
             val ratioStable = abs(trends.brewRatioTrend) < RATIO_STABLE_THRESHOLD
             val timeStable = abs(trends.extractionTimeTrend) < TIME_STABLE_THRESHOLD
@@ -242,7 +259,27 @@ fun QualityTrendSection(
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
-        TrendLineGraph(dataPoints = points, modifier = Modifier.fillMaxWidth())
+        SquareSegmentedSwitch(
+            options = availableMetrics.map { stringResource(it.labelRes()) },
+            selectedIndex = availableMetrics.indexOf(activeMetric),
+            onSelect = { index -> onSelectMetric(availableMetrics[index]) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        TrendLineGraph(
+            dataPoints = points,
+            metric = activeMetric,
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (activeMetric != TrendMetric.SCORE && points.size >= MIN_POINTS_FOR_TREND) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LegendEntry(stringResource(R.string.taste_sour), MaterialTheme.zoneColors.fast)
+                LegendEntry(stringResource(R.string.taste_perfect), MaterialTheme.zoneColors.ideal)
+                LegendEntry(stringResource(R.string.taste_bitter), MaterialTheme.zoneColors.slow)
+                LegendEntry(stringResource(R.string.taste_unrated), MaterialTheme.colorScheme.onSurface)
+            }
+        }
     }
 }
 
@@ -362,9 +399,10 @@ private fun GrinderTableRow(
     }
 }
 
+@Suppress("UnusedPrivateMember") // Preview function
 @Preview(showBackground = true, name = "Analysis sections")
 @Composable
-fun AnalysisSectionsPreview() {
+private fun AnalysisSectionsPreview() {
     CoffeeShotTimerTheme {
         Column(modifier = Modifier.padding(16.dp)) {
             CoachingSection(null)

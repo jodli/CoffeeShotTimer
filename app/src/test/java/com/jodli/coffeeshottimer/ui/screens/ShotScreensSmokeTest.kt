@@ -6,27 +6,40 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.jodli.coffeeshottimer.R
 import com.jodli.coffeeshottimer.data.model.Bean
 import com.jodli.coffeeshottimer.data.model.Shot
 import com.jodli.coffeeshottimer.domain.model.TastePrimary
+import com.jodli.coffeeshottimer.domain.usecase.AggregateQualityAnalysis
+import com.jodli.coffeeshottimer.domain.usecase.BrewRatioAnalysis
+import com.jodli.coffeeshottimer.domain.usecase.ExtractionTimeAnalysis
+import com.jodli.coffeeshottimer.domain.usecase.OverallStatistics
+import com.jodli.coffeeshottimer.domain.usecase.QualityTier
 import com.jodli.coffeeshottimer.domain.usecase.ShotAnalysis
 import com.jodli.coffeeshottimer.domain.usecase.ShotDetails
 import com.jodli.coffeeshottimer.domain.usecase.ShotHistoryFilter
+import com.jodli.coffeeshottimer.domain.usecase.ShotTrends
 import com.jodli.coffeeshottimer.domain.usecase.TimerMode
 import com.jodli.coffeeshottimer.domain.usecase.TimerState
+import com.jodli.coffeeshottimer.domain.usecase.TrendDirection
 import com.jodli.coffeeshottimer.domain.util.DecimalUtils
 import com.jodli.coffeeshottimer.ui.theme.CoffeeShotTimerTheme
 import com.jodli.coffeeshottimer.ui.viewmodel.ShotHistoryUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -244,6 +257,77 @@ class ShotScreensSmokeTest {
         verifyShotDetails(Locale.ITALIAN, "18,2g → 36,5g", "Punteggio")
     }
 
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
+    fun `analysis trends switch across all four metrics in English at 360dp`() {
+        verifyAnalysisTrends(
+            locale = Locale.ENGLISH,
+            scoreTab = "Score",
+            timeTab = "Time",
+            ratioTab = "Ratio",
+            grindTab = "Grind",
+            tastePerfect = "Perfect"
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h640dp-xxhdpi")
+    fun `analysis trends switch across all four metrics in German at 360dp`() {
+        verifyAnalysisTrends(
+            locale = Locale.GERMAN,
+            scoreTab = "Punkte",
+            timeTab = "Zeit",
+            ratioTab = "Ratio",
+            grindTab = "Stufe",
+            tastePerfect = "Perfekt"
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "it-w360dp-h640dp-xxhdpi")
+    fun `analysis trends switch across all four metrics in Italian at 360dp`() {
+        verifyAnalysisTrends(
+            locale = Locale.ITALIAN,
+            scoreTab = "Punti",
+            timeTab = "Tempo",
+            ratioTab = "Ratio",
+            grindTab = "Grado",
+            tastePerfect = "Perfetto"
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
+    fun `analysis trends hide grind tab when not filtered to a single bean`() {
+        withLocale(Locale.ENGLISH) {
+            setAnalysisContent(buildAnalysisUiState(buildAnalysisSampleShots()), ShotHistoryFilter())
+
+            composeRule.onNodeWithText("Score").performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("Time").assertIsDisplayed()
+            composeRule.onNodeWithText("Ratio").assertIsDisplayed()
+            composeRule.onNodeWithText("Grind").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-xxhdpi")
+    fun `analysis grind tab handles non-numeric settings gracefully`() {
+        withLocale(Locale.ENGLISH) {
+            val textGrindShots = buildAnalysisSampleShots().mapIndexed { index, shot ->
+                shot.copy(grinderSetting = if (index < 2) "10.$index" else "medium-fine")
+            }
+            setAnalysisContent(
+                buildAnalysisUiState(textGrindShots),
+                ShotHistoryFilter(beanId = sampleBean.id)
+            )
+
+            composeRule.onNodeWithText("Grind").performScrollTo().performClick()
+            composeRule.onNodeWithText("Need 5 shots with numeric grind settings")
+                .performScrollTo()
+                .assertIsDisplayed()
+        }
+    }
+
     private fun verifyRecordShot(
         locale: Locale,
         expectedIn: String,
@@ -351,6 +435,122 @@ class ShotScreensSmokeTest {
             composeRule.onNodeWithText(expectedWeightPair).assertIsDisplayed()
             composeRule.onNodeWithText("10.4").assertIsDisplayed()
             composeRule.onNodeWithText(expectedScoreLabel, ignoreCase = true).assertIsDisplayed()
+        }
+    }
+
+    private fun buildAnalysisSampleShots(): List<Shot> {
+        val base = LocalDateTime.of(2026, 3, 10, 8, 0)
+        val tastes = listOf(
+            TastePrimary.SOUR,
+            TastePrimary.SOUR,
+            TastePrimary.PERFECT,
+            TastePrimary.PERFECT,
+            TastePrimary.BITTER,
+            null
+        )
+        return tastes.mapIndexed { index, taste ->
+            Shot(
+                id = "trend-shot-$index",
+                beanId = sampleBean.id,
+                coffeeWeightIn = 18.0,
+                coffeeWeightOut = 34.0 + index * 2.0,
+                extractionTimeSeconds = 23 + index * 2,
+                grinderSetting = "10.${index + 1}",
+                timestamp = base.plusDays(index.toLong()),
+                tastePrimary = taste
+            )
+        }
+    }
+
+    private fun buildAnalysisUiState(shots: List<Shot>): ShotHistoryUiState = ShotHistoryUiState(
+        shots = shots.asReversed(),
+        analysisShots = shots,
+        availableBeans = listOf(sampleBean),
+        showAnalysis = true,
+        hasMorePages = false,
+        qualityScores = shots.mapIndexed { index, shot -> shot.id to (68 + index * 4) }.toMap(),
+        overallStatistics = OverallStatistics.empty(),
+        shotTrends = ShotTrends.empty(),
+        brewRatioAnalysis = BrewRatioAnalysis.empty(),
+        extractionTimeAnalysis = ExtractionTimeAnalysis.empty(),
+        aggregateQualityAnalysis = AggregateQualityAnalysis(
+            totalShots = shots.size,
+            overallQualityScore = 80,
+            qualityTier = QualityTier.GOOD,
+            excellentCount = 2,
+            goodCount = 3,
+            needsWorkCount = 1,
+            trendDirection = TrendDirection.IMPROVING,
+            recentAverage = 84,
+            overallAverage = 80,
+            improvementRate = 5.0,
+            consistencyScore = 82
+        )
+    )
+
+    private fun setAnalysisContent(uiState: ShotHistoryUiState, filter: ShotHistoryFilter) {
+        composeRule.setContent {
+            CoffeeShotTimerTheme {
+                ShotHistoryLayout(
+                    uiState = uiState,
+                    currentFilter = filter,
+                    onToggleAnalysisView = {},
+                    onShowFilterDialog = {},
+                    onShotClick = {},
+                    onRefreshData = {},
+                    onLoadMore = {},
+                    onClearFilters = {},
+                    getBeanName = { sampleBean.name },
+                    getAchievementForShot = { null },
+                    contentPadding = 16.dp
+                )
+            }
+        }
+    }
+
+    private fun SemanticsNodeInteraction.assertNoTextOverflow() {
+        val layouts = mutableListOf<TextLayoutResult>()
+        val node = fetchSemanticsNode()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertFalse("Expected at least one text layout result", layouts.isEmpty())
+        assertFalse(
+            "Expected single-line label without ellipsis",
+            layouts.any { it.lineCount > 1 || it.isLineEllipsized(0) }
+        )
+    }
+
+    private fun verifyAnalysisTrends(
+        locale: Locale,
+        scoreTab: String,
+        timeTab: String,
+        ratioTab: String,
+        grindTab: String,
+        tastePerfect: String
+    ) {
+        withLocale(locale) {
+            setAnalysisContent(
+                buildAnalysisUiState(buildAnalysisSampleShots()),
+                ShotHistoryFilter(beanId = sampleBean.id)
+            )
+
+            composeRule.onNodeWithText(scoreTab).performScrollTo().assertIsDisplayed().assertNoTextOverflow()
+            composeRule.onNodeWithText(timeTab).assertIsDisplayed().assertNoTextOverflow()
+            composeRule.onNodeWithText(ratioTab).assertIsDisplayed().assertNoTextOverflow()
+            composeRule.onNodeWithText(grindTab).assertIsDisplayed().assertNoTextOverflow()
+            composeRule.onNodeWithContentDescription(scoreTab, substring = true).assertIsDisplayed()
+            composeRule.onNodeWithText(tastePerfect).assertDoesNotExist()
+
+            composeRule.onNodeWithText(timeTab).performClick()
+            composeRule.onNodeWithContentDescription(timeTab, substring = true).assertIsDisplayed()
+            composeRule.onNodeWithText(tastePerfect).performScrollTo().assertIsDisplayed()
+
+            composeRule.onNodeWithText(ratioTab).performScrollTo().performClick()
+            composeRule.onNodeWithContentDescription(ratioTab, substring = true).assertIsDisplayed()
+            composeRule.onNodeWithText(tastePerfect).performScrollTo().assertIsDisplayed()
+
+            composeRule.onNodeWithText(grindTab).performScrollTo().performClick()
+            composeRule.onNodeWithContentDescription(grindTab, substring = true).assertIsDisplayed()
+            composeRule.onNodeWithText(tastePerfect).performScrollTo().assertIsDisplayed()
         }
     }
 

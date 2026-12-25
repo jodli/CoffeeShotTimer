@@ -82,6 +82,7 @@
     <string name="taste_sour">Acido</string>
     <string name="taste_perfect">Perfetto</string>
     <string name="taste_bitter">Amaro</string>
+    <string name="taste_unrated">N/D</string>
     <string name="taste_weak">Leggero</string>
     <string name="taste_strong">Intenso</string>
     <string name="text_taste_feedback">Valutazione del gusto</string>
@@ -127,6 +128,7 @@
     <string name="analytics_trend_stable_text">Stabile - risultati costanti</string>
     <string name="analytics_trend_declining_format">In calo · −%1$d</string>
     <string name="analytics_trend_insufficient_data">Registra %1$d estrazioni per vedere i trend</string>
+    <string name="analytics_trend_insufficient_grind_data">Servono %1$d estrazioni con gradi numerici</string>
 
     <!-- Extraction Quality -->
     <string name="analytics_zone_too_fast">Veloce (&lt;25s)</string>
@@ -609,7 +611,12 @@
     <string name="format_percent">%1$.0f%%</string>
     <string name="label_recent_shots">Estrazioni recenti</string>
     <string name="label_coaching">Consigli</string>
-    <string name="label_quality_trend">Andamento qualità</string>
+    <string name="label_trends">Andamento</string>
+    <string name="trend_metric_score">Punti</string>
+    <string name="trend_metric_time">Tempo</string>
+    <string name="trend_metric_ratio">Ratio</string>
+    <string name="trend_metric_grind">Grado</string>
+    <string name="cd_trend_graph">Grafico andamento %1$s con %2$d estrazioni</string>
     <string name="label_grind_settings">Gradi di macinatura</string>
     <string name="analytics_grinder_requires_bean">Filtra per un caffè per confrontare i gradi di macinatura.</string>
     <string name="label_grind_setting_col">Grado</string>

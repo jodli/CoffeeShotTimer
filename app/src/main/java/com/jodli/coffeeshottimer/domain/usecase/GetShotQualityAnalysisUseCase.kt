@@ -85,28 +85,27 @@ class GetShotQualityAnalysisUseCase @Inject constructor(
             shot.extractionTimeSeconds.toDouble()
         }
 
-        // Calculate deviations
+        return calculateShotQualityScoreWithAverages(shot, avgBrewRatio, avgExtractionTime)
+    }
+
+    private fun calculateShotQualityScoreWithAverages(
+        shot: Shot,
+        avgBrewRatio: Double,
+        avgExtractionTime: Double
+    ): Int {
         val brewRatioDeviation = shot.brewRatio - avgBrewRatio
         val extractionTimeDeviation = shot.extractionTimeSeconds - avgExtractionTime
 
-        // Component 1: Extraction time points (0-25)
         val extractionTimePoints = calculateExtractionTimePoints(shot)
-
-        // Component 2: Brew ratio points (0-20)
         val brewRatioPoints = calculateBrewRatioPoints(shot)
-
-        // Component 3: Taste feedback points (0-30)
         val tastePoints = calculateTastePoints(shot)
 
-        // Component 4: Consistency points (0-15)
         val isConsistentWithHistory = abs(brewRatioDeviation) < CONSISTENCY_DEVIATION_RATIO_THRESHOLD &&
             abs(extractionTimeDeviation) < CONSISTENCY_DEVIATION_TIME_THRESHOLD
         val consistencyPoints = if (isConsistentWithHistory) MAX_CONSISTENCY_POINTS else MIN_CONSISTENCY_POINTS
 
-        // Component 5: Deviation bonus (0-10)
         val deviationBonusPoints = calculateDeviationBonus(brewRatioDeviation, extractionTimeDeviation)
 
-        // Total score (0-100)
         return (
             extractionTimePoints + brewRatioPoints + tastePoints +
                 consistencyPoints + deviationBonusPoints
@@ -124,10 +123,17 @@ class GetShotQualityAnalysisUseCase @Inject constructor(
     fun calculateAggregateQualityAnalysis(shots: List<Shot>, allShots: List<Shot>): AggregateQualityAnalysis {
         if (shots.isEmpty()) return AggregateQualityAnalysis.empty()
 
-        // Calculate individual scores
+        // Precompute per-bean averages once so scoring is O(N) instead of O(N^2)
+        val beanAverages = allShots.groupBy { it.beanId }.mapValues { (_, beanShots) ->
+            val avgRatio = beanShots.sumOf { it.brewRatio } / beanShots.size
+            val avgTime = beanShots.sumOf { it.extractionTimeSeconds.toDouble() } / beanShots.size
+            avgRatio to avgTime
+        }
+
         val scoresWithShots = shots.map { shot ->
-            val score = calculateShotQualityScore(shot, allShots)
-            Pair(shot, score)
+            val (avgRatio, avgTime) = beanAverages[shot.beanId]
+                ?: (shot.brewRatio to shot.extractionTimeSeconds.toDouble())
+            Pair(shot, calculateShotQualityScoreWithAverages(shot, avgRatio, avgTime))
         }
 
         val scores = scoresWithShots.map { it.second }

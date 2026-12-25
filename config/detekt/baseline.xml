@@ -26,7 +26,6 @@
     <ID>LambdaParameterInRestartableEffect:AddEditBeanScreen.kt$onNavigateBack</ID>
     <ID>LambdaParameterInRestartableEffect:AddEditBeanScreen.kt$onSubmit</ID>
     <ID>LambdaParameterInRestartableEffect:DebugDialog.kt$onDismiss</ID>
-    <ID>LargeClass:ShotHistoryViewModel.kt$ShotHistoryViewModel : ViewModel</ID>
     <ID>LargeClass:ShotHistoryViewModelTest.kt$ShotHistoryViewModelTest</ID>
     <ID>LargeClass:ShotRecordingViewModel.kt$ShotRecordingViewModel : ViewModel</ID>
     <ID>LongMethod:AppNavigation.kt$@Composable fun AppNavigation( navController: NavHostController, modifier: Modifier = Modifier, startDestination: String = NavigationDestinations.RecordShot.route )</ID>
@@ -125,15 +124,12 @@
     <ID>MagicNumber:Shot.kt$Shot$50.0</ID>
     <ID>MagicNumber:Shot.kt$Shot$500</ID>
     <ID>MagicNumber:Shot.kt$Shot$60</ID>
-    <ID>MagicNumber:ShotHistoryViewModel.kt$ShotHistoryViewModel$100</ID>
-    <ID>MagicNumber:ShotHistoryViewModel.kt$ShotHistoryViewModel$200</ID>
     <ID>MagicNumber:TasteUtils.kt$TasteUtils$25</ID>
     <ID>MagicNumber:TasteUtils.kt$TasteUtils$30</ID>
     <ID>MagicNumber:TimerScaleMapper.kt$TimerScaleMapper$360f</ID>
     <ID>MagicNumber:ValidationComponents.kt$ValidationUtils$365</ID>
     <ID>MagicNumber:ValidationExtensions.kt$0.8</ID>
     <ID>MagicNumber:ValidationExtensions.kt$30</ID>
-    <ID>MatchingDeclarationName:TrendLineGraph.kt$TrendDataPoint</ID>
     <ID>MatchingDeclarationName:ValidationComponents.kt$ValidationUtils</ID>
     <ID>MaximumLineLength:AddEditBeanViewModel.kt$AddEditBeanViewModel$ </ID>
     <ID>MaximumLineLength:AppDatabase.kt$AppDatabase.Companion.&lt;no name provided&gt;$ </ID>
@@ -149,8 +145,6 @@
     <ID>MaximumLineLength:PhotoStorageManagerImpl.kt$PhotoStorageManagerImpl$ </ID>
     <ID>MaximumLineLength:RecordTasteFeedbackUseCaseTest.kt$RecordTasteFeedbackUseCaseTest$ </ID>
     <ID>MaximumLineLength:ShotDetailsViewModel.kt$ShotDetailsViewModel$ </ID>
-    <ID>MaximumLineLength:ShotHistoryViewModel.kt$ShotHistoryViewModel$ </ID>
-    <ID>MaximumLineLength:ShotHistoryViewModelTest.kt$ShotHistoryViewModelTest$ </ID>
     <ID>ModifierMissing:AddEditBeanScreen.kt$AddEditBeanScreen</ID>
     <ID>ModifierMissing:BottomNavigationBar.kt$BottomNavigationBar</ID>
     <ID>ModifierMissing:DebugTapDetector.kt$DebugTapDetector</ID>
@@ -194,8 +188,6 @@
     <ID>NoWildcardImports:RecordTasteFeedbackUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:RemovePhotoFromBeanUseCaseTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:ShotDaoTest.kt$import org.junit.Assert.*</ID>
-    <ID>NoWildcardImports:ShotHistoryViewModelTest.kt$import kotlinx.coroutines.test.*</ID>
-    <ID>NoWildcardImports:ShotHistoryViewModelTest.kt$import org.junit.Assert.*</ID>
     <ID>NoWildcardImports:ShotRecordedDialog.kt$import androidx.compose.foundation.layout.*</ID>
     <ID>NoWildcardImports:ShotRecordedDialog.kt$import androidx.compose.material3.*</ID>
     <ID>NoWildcardImports:ShotRecordedDialog.kt$import androidx.compose.runtime.*</ID>
@@ -225,7 +217,6 @@
     <ID>ParameterNaming:StepSizeSelector.kt$onPresetSelected</ID>
     <ID>ParameterNaming:TasteUtils.kt$onSecondarySelected</ID>
     <ID>ParameterNaming:TasteUtils.kt$onTasteSelected</ID>
-    <ID>PreviewPublic:AnalysisSections.kt$AnalysisSectionsPreview</ID>
     <ID>PreviewPublic:GuidedBeanCreationScreen.kt$GuidedBeanCreationScreenEducationPreview</ID>
     <ID>PreviewPublic:GuidedBeanCreationScreen.kt$GuidedBeanCreationScreenSuccessPreview</ID>
     <ID>PreviewPublic:TasteFeedbackEditor.kt$TasteFeedbackEditSheetPreview</ID>
@@ -241,10 +232,6 @@
     <ID>ReturnCount:ManageGrindRecommendationUseCase.kt$ManageGrindRecommendationUseCase$suspend fun saveRecommendation( beanId: String, recommendation: GrindAdjustmentRecommendation, lastShot: Shot ): Result&lt;PersistentGrindRecommendation&gt;</ID>
     <ID>ReturnCount:ManageGrindRecommendationUseCase.kt$ManageGrindRecommendationUseCase$suspend fun updateRecommendationWithTaste( beanId: String, updatedRecommendation: GrindAdjustmentRecommendation, updatedShot: Shot ): Result&lt;PersistentGrindRecommendation&gt;</ID>
     <ID>ReturnCount:RemovePhotoFromBeanUseCase.kt$RemovePhotoFromBeanUseCase$suspend fun execute(beanId: String): Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:ShotHistoryViewModel.kt$ShotHistoryViewModel$private fun findDialInPoint(beanShots: List&lt;Shot&gt;): Int?</ID>
-    <ID>ReturnCount:ShotHistoryViewModel.kt$ShotHistoryViewModel$private fun getDialInStatus(shots: List&lt;Shot&gt;, beanId: String?): DialInStatus?</ID>
-    <ID>ReturnCount:ShotHistoryViewModel.kt$ShotHistoryViewModel$private fun isBeanConsistencyMilestone(shot: Shot, allShots: List&lt;Shot&gt;): Int?</ID>
-    <ID>ReturnCount:ShotHistoryViewModel.kt$ShotHistoryViewModel$private fun isDialInMilestone(shot: Shot, allShots: List&lt;Shot&gt;): Boolean</ID>
     <ID>ReturnCount:ShotRepository.kt$ShotRepository$suspend fun recordShot(shot: Shot): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:ShotRepository.kt$ShotRepository$suspend fun updateTasteFeedback( shotId: String, tastePrimary: TastePrimary?, tasteSecondary: TasteSecondary? = null ): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:ShotRepository.kt$ShotRepository$suspend fun validateShot(shot: Shot): ValidationResult</ID>
@@ -305,7 +292,6 @@
     <ID>TooGenericExceptionThrown:DatabasePopulator.kt$DatabasePopulator$throw Exception("Failed to clear database: ${e.message}", e)</ID>
     <ID>TooGenericExceptionThrown:DatabasePopulator.kt$DatabasePopulator$throw Exception("Failed to populate database: ${e.message}", e)</ID>
     <ID>TooManyFunctions:AddEditBeanViewModel.kt$AddEditBeanViewModel : ViewModel</ID>
-    <ID>TooManyFunctions:ShotHistoryViewModel.kt$ShotHistoryViewModel : ViewModel</ID>
     <ID>TooManyFunctions:ShotRecordingViewModel.kt$ShotRecordingViewModel : ViewModel</ID>
     <ID>ViewModelForwarding:AddEditBeanScreen.kt$BeanEditorDialogHost( dialogs = dialogs, uiState = uiState, viewModel = viewModel, launchers = launchers )</ID>
     <ID>ViewModelForwarding:AddEditBeanScreen.kt$BeanPhotoFormSection( uiState = uiState, viewModel = viewModel, dialogs = dialogs )</ID>
