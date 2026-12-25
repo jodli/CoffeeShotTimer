@@ -36,10 +36,10 @@ private fun BasketPreset.matches(
     outMin: String,
     outMax: String
 ): Boolean {
-    return DecimalUtils.parseFloat(inMin) == coffeeInMin &&
-        DecimalUtils.parseFloat(inMax) == coffeeInMax &&
-        DecimalUtils.parseFloat(outMin) == coffeeOutMin &&
-        DecimalUtils.parseFloat(outMax) == coffeeOutMax
+    return DecimalUtils.parseDouble(inMin)?.toFloat() == coffeeInMin &&
+        DecimalUtils.parseDouble(inMax)?.toFloat() == coffeeInMax &&
+        DecimalUtils.parseDouble(outMin)?.toFloat() == coffeeOutMin &&
+        DecimalUtils.parseDouble(outMax)?.toFloat() == coffeeOutMax
 }
 
 @Composable
@@ -211,8 +211,8 @@ private fun basketAvgIn(
 
 /** The parsed (min, max) pair when both parse and min < max; null otherwise. */
 private fun orderedPair(min: String, max: String): Pair<Float, Float>? {
-    val minVal = DecimalUtils.parseFloat(min)
-    val maxVal = DecimalUtils.parseFloat(max)
+    val minVal = DecimalUtils.parseDouble(min)?.toFloat()
+    val maxVal = DecimalUtils.parseDouble(max)?.toFloat()
     return if (minVal != null && maxVal != null && minVal < maxVal) {
         minVal to maxVal
     } else {

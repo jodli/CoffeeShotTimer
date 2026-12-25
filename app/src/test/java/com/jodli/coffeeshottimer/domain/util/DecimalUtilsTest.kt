@@ -36,12 +36,6 @@ class DecimalUtilsTest {
     }
 
     @Test
-    fun `parseFloat accepts comma decimals`() {
-        assertEquals(18.5f, DecimalUtils.parseFloat("18,5")!!, 0.0f)
-        assertNull(DecimalUtils.parseFloat("bad"))
-    }
-
-    @Test
     fun `stepBy avoids floating point drift on 0_1 increments`() {
         var weight = 18.0
         repeat(10) {
@@ -65,7 +59,6 @@ class DecimalUtilsTest {
         // Walk the full 0..20 range in 0.2 steps using Float slider arithmetic
         val intervals = DecimalUtils.countStepIntervals(0.0, 20.0, 0.2)
         assertEquals(100, intervals)
-        assertEquals(99, DecimalUtils.sliderSteps(0.0, 20.0, 0.2))
         for (i in 0..intervals) {
             val floatSliderValue = (0f + i * 0.2f).toDouble()
             val expected = i * 2 / 10.0
@@ -116,8 +109,8 @@ class DecimalUtilsTest {
         assertEquals("18,2", DecimalUtils.formatWeight(18.2, Locale.GERMAN))
         assertEquals("18,2", DecimalUtils.formatWeight(18.2, Locale.ITALIAN))
 
-        assertEquals("36.5", DecimalUtils.formatWeightCanonical(36.5))
-        assertEquals("36", DecimalUtils.formatWeightCanonical(36.0))
+        assertEquals("36.5", DecimalUtils.formatWeight(36.5, Locale.ROOT))
+        assertEquals("36", DecimalUtils.formatWeight(36.0, Locale.ROOT))
     }
 
     @Test
@@ -128,18 +121,15 @@ class DecimalUtilsTest {
             Triple(0.0, 20.0, 0.2)
         )
         for ((min, max, step) in cases) {
-            val steps = DecimalUtils.sliderSteps(min, max, step)
-            val tickCount = steps + 2 // endpoints + intermediate steps
-            val expectedCount = DecimalUtils.countStepIntervals(min, max, step) + 1
-            assertEquals(expectedCount, tickCount)
-
+            val intervals = DecimalUtils.countStepIntervals(min, max, step)
+            val tickCount = intervals + 1
             val reached = (0 until tickCount).map { i ->
-                val fraction = i.toFloat() / (tickCount - 1).toFloat()
+                val fraction = i.toFloat() / intervals.toFloat()
                 val sliderFloatValue = min.toFloat() + fraction * (max.toFloat() - min.toFloat())
                 val snapped = DecimalUtils.snapToStep(sliderFloatValue.toDouble(), min, max, step)
                 DecimalUtils.formatGrindValue(snapped, step)
             }
-            assertEquals(expectedCount, reached.distinct().size)
+            assertEquals(tickCount, reached.distinct().size)
         }
     }
 
