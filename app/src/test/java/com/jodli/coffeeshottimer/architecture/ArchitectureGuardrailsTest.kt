@@ -10,13 +10,18 @@ import java.io.File
  */
 class ArchitectureGuardrailsTest {
 
+    private val appModuleRoot: File by lazy {
+        val candidates = listOf(File("."), File("app"))
+        candidates.firstOrNull { File(it, "src/main/java/com/jodli/coffeeshottimer").isDirectory }
+            ?: error("Could not locate app module root from ${File(".").absolutePath}")
+    }
+
     private val mainSourceRoot: File by lazy {
-        val candidates = listOf(
-            File("src/main/java/com/jodli/coffeeshottimer"),
-            File("app/src/main/java/com/jodli/coffeeshottimer")
-        )
-        candidates.firstOrNull { it.isDirectory }
-            ?: error("Could not locate main source root from ${File(".").absolutePath}")
+        File(appModuleRoot, "src/main/java/com/jodli/coffeeshottimer")
+    }
+
+    private val testSourceRoot: File by lazy {
+        File(appModuleRoot, "src/test/java/com/jodli/coffeeshottimer")
     }
 
     private fun kotlinFilesUnder(relativePath: String = ""): List<File> {
@@ -159,6 +164,59 @@ class ArchitectureGuardrailsTest {
 
         assertTrue(
             "Production code must not use GlobalScope:\n${violations.joinToString("\n")}",
+            violations.isEmpty()
+        )
+    }
+
+    @Test
+    fun `robolectric default sdk is enabled in gradle`() {
+        val propsFile = File(appModuleRoot, "src/test/resources/robolectric.properties")
+        assertTrue("Expected ${propsFile.path} to exist", propsFile.isFile)
+        val defaultSdk = propsFile.readLines()
+            .map { it.trim() }
+            .firstOrNull { it.startsWith("sdk=") }
+            ?.removePrefix("sdk=")
+            ?.trim()
+            ?.toIntOrNull()
+        assertTrue("Expected numeric sdk=<N> in robolectric.properties", defaultSdk != null)
+
+        val gradleFile = File(appModuleRoot, "build.gradle.kts")
+        assertTrue("Expected ${gradleFile.path} to exist", gradleFile.isFile)
+        val enabledMatch = Regex("""robolectric\.enabledSdks"\s*,\s*"([^"]+)"""").find(gradleFile.readText())
+        assertTrue("Expected robolectric.enabledSdks in app/build.gradle.kts", enabledMatch != null)
+
+        val enabledSdks = enabledMatch!!.groupValues[1]
+            .split(",")
+            .mapNotNull { it.trim().toIntOrNull() }
+            .toSet()
+        assertTrue(
+            "robolectric.properties sdk=$defaultSdk is not in robolectric.enabledSdks ($enabledSdks); " +
+                "Robolectric tests without @Config(sdk=...) would be silently skipped",
+            defaultSdk in enabledSdks
+        )
+    }
+
+    @Test
+    fun `text overflow tests use native graphics mode`() {
+        val textLayoutPattern = Regex("""\b(GetTextLayoutResult|isLineEllipsized)\b""")
+        val nativeGraphicsPattern = Regex("""@GraphicsMode\s*\(\s*(GraphicsMode\.Mode\.)?NATIVE\s*\)""")
+
+        val violations = testSourceRoot.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" && it.name != "ArchitectureGuardrailsTest.kt" }
+            .sortedBy { it.path }
+            .mapNotNull { file ->
+                val text = file.readText()
+                if (textLayoutPattern.containsMatchIn(text) && !nativeGraphicsPattern.containsMatchIn(text)) {
+                    file.relativeTo(testSourceRoot).path.replace('\\', '/')
+                } else {
+                    null
+                }
+            }
+            .toList()
+
+        assertTrue(
+            "Compose tests asserting text layout/ellipsis must use @GraphicsMode(GraphicsMode.Mode.NATIVE) " +
+                "so text is measured realistically:\n${violations.joinToString("\n")}",
             violations.isEmpty()
         )
     }

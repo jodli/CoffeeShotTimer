@@ -3,10 +3,14 @@ package com.jodli.coffeeshottimer.data.storage
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import io.mockk.*
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -49,23 +53,49 @@ class PhotoCaptureManagerTest {
 
     @Test
     fun `createImageCaptureIntent should return camera intent with temp file URI`() {
-        // Act
-        val (intent, tempUri) = photoCaptureManager.createImageCaptureIntent()
+        // Arrange
+        every { packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) } returns true
+        every { context.packageName } returns "com.jodli.coffeeshottimer"
+        val cameraResolveInfo = ResolveInfo().apply {
+            activityInfo = ActivityInfo().apply {
+                packageName = "com.android.camera"
+                name = "com.android.camera.CameraActivity"
+                applicationInfo = ApplicationInfo().apply {
+                    packageName = "com.android.camera"
+                }
+            }
+        }
+        every { packageManager.resolveActivity(any(), any<Int>()) } returns cameraResolveInfo
+        every {
+            packageManager.resolveActivity(any(), any<PackageManager.ResolveInfoFlags>())
+        } returns cameraResolveInfo
 
-        // Assert
-        assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, intent.action)
-        assertNotNull(intent.getParcelableExtra(MediaStore.EXTRA_OUTPUT, Uri::class.java))
-        assertNotNull(tempUri)
-        assertTrue(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
-        assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        mockkStatic(FileProvider::class)
+        try {
+            every { FileProvider.getUriForFile(any(), any(), any()) } answers {
+                Uri.fromFile(thirdArg())
+            }
 
-        // Verify temp file was created
-        val tempFile = File(tempUri.path!!)
-        assertTrue("Temp file should exist", tempFile.exists())
-        assertTrue(
-            "Temp file should be in temp_photos directory",
-            tempFile.parentFile?.name == "temp_photos"
-        )
+            // Act
+            val (intent, tempUri) = photoCaptureManager.createImageCaptureIntent()
+
+            // Assert
+            assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, intent.action)
+            assertNotNull(intent.getParcelableExtra(MediaStore.EXTRA_OUTPUT, Uri::class.java))
+            assertNotNull(tempUri)
+            assertTrue(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+            assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+
+            // Verify temp file was created
+            val tempFile = File(tempUri.path!!)
+            assertTrue("Temp file should exist", tempFile.exists())
+            assertTrue(
+                "Temp file should be in temp_photos directory",
+                tempFile.parentFile?.name == "temp_photos"
+            )
+        } finally {
+            unmockkStatic(FileProvider::class)
+        }
     }
 
     @Test
@@ -135,9 +165,8 @@ class PhotoCaptureManagerTest {
     @Test
     fun `cleanupTempFile should delete temp file when it exists`() = runTest {
         // Arrange
-        val tempFile = File.createTempFile("temp_photo_", ".jpg", File(testCacheDir, "temp_photos"))
-        tempFile.parentFile?.mkdirs()
-        tempFile.createNewFile()
+        val tempDir = File(testCacheDir, "temp_photos").apply { mkdirs() }
+        val tempFile = File.createTempFile("temp_photo_", ".jpg", tempDir)
         val tempUri = Uri.fromFile(tempFile)
 
         assertTrue("Temp file should exist before cleanup", tempFile.exists())
