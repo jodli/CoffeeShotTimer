@@ -39,6 +39,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -480,8 +481,8 @@ class ShotRecordingViewModel @Inject constructor(
             (previousBean != null && previousBean.id != beanId)
 
         if (shouldAutoFillWeights && lastShot != null) {
-            updateCoffeeWeightIn(DecimalUtils.formatWeightCanonical(lastShot.coffeeWeightIn))
-            updateCoffeeWeightOut(DecimalUtils.formatWeightCanonical(lastShot.coffeeWeightOut))
+            updateCoffeeWeightIn(DecimalUtils.formatWeight(lastShot.coffeeWeightIn, Locale.ROOT))
+            updateCoffeeWeightOut(DecimalUtils.formatWeight(lastShot.coffeeWeightOut, Locale.ROOT))
         }
     }
 
@@ -533,7 +534,7 @@ class ShotRecordingViewModel @Inject constructor(
             min = _basketCoffeeOutMin.value.toDouble(),
             max = _basketCoffeeOutMax.value.toDouble()
         )
-        updateCoffeeWeightOut(DecimalUtils.formatWeightCanonical(next))
+        updateCoffeeWeightOut(DecimalUtils.formatWeight(next, Locale.ROOT))
     }
 
     /**
@@ -669,42 +670,50 @@ class ShotRecordingViewModel @Inject constructor(
         val weightOut = DecimalUtils.parseDouble(_coffeeWeightOut.value)
         val grinder = _grinderSetting.value
         val shotNotes = _notes.value
-
         val effectiveExtractionTime = getEffectiveExtractionTime()
-        val input = if (bean != null && weightIn != null && weightOut != null) {
-            Triple(bean, DecimalUtils.roundToScale(weightIn), DecimalUtils.roundToScale(weightOut))
-        } else {
-            null
-        }
 
-        if (input == null || grinder.isBlank()) {
-            _errorMessage.value = stringResourceProvider.getString(R.string.validation_fill_required)
-            return
-        }
-
-        if (effectiveExtractionTime < ValidationUtils.MIN_EXTRACTION_TIME) {
-            _errorMessage.value = context.getString(
-                R.string.error_extraction_time_minimum,
-                ValidationUtils.MIN_EXTRACTION_TIME
+        when {
+            bean == null || grinder.isBlank() -> {
+                _errorMessage.value = stringResourceProvider.getString(R.string.validation_fill_required)
+            }
+            weightIn == null || weightOut == null -> {
+                _errorMessage.value = stringResourceProvider.getString(R.string.validation_fill_required)
+            }
+            effectiveExtractionTime < ValidationUtils.MIN_EXTRACTION_TIME -> {
+                _errorMessage.value = context.getString(
+                    R.string.error_extraction_time_minimum,
+                    ValidationUtils.MIN_EXTRACTION_TIME
+                )
+            }
+            else -> submitShot(
+                beanId = bean.id,
+                weightIn = DecimalUtils.roundToScale(weightIn),
+                weightOut = DecimalUtils.roundToScale(weightOut),
+                extractionTimeSeconds = effectiveExtractionTime,
+                grinder = grinder,
+                shotNotes = shotNotes
             )
-            return
         }
+    }
 
-        val (resolvedBean, resolvedWeightIn, resolvedWeightOut) = input
-
+    private fun submitShot(
+        beanId: String,
+        weightIn: Double,
+        weightOut: Double,
+        extractionTimeSeconds: Int,
+        grinder: String,
+        shotNotes: String
+    ) {
         viewModelScope.launch {
             // Epic 4: Track if user followed persistent recommendation before recording
             val currentRecommendation = _persistentRecommendation.value
             val followedRecommendation = checkIfRecommendationFollowed(grinder, currentRecommendation)
 
-            // Capture extraction time BEFORE recording (use effective time based on mode)
-            val extractionTimeSeconds = effectiveExtractionTime
-
             // Validate parameters first
             val validationResult = recordShotUseCase.validateShotParameters(
-                beanId = resolvedBean.id,
-                coffeeWeightIn = resolvedWeightIn,
-                coffeeWeightOut = resolvedWeightOut,
+                beanId = beanId,
+                coffeeWeightIn = weightIn,
+                coffeeWeightOut = weightOut,
                 extractionTimeSeconds = extractionTimeSeconds,
                 grinderSetting = grinder,
                 notes = shotNotes
@@ -717,9 +726,9 @@ class ShotRecordingViewModel @Inject constructor(
 
             // Record the shot with effective extraction time (automatic or manual)
             val result = recordShotUseCase.recordShot(
-                beanId = resolvedBean.id,
-                coffeeWeightIn = resolvedWeightIn,
-                coffeeWeightOut = resolvedWeightOut,
+                beanId = beanId,
+                coffeeWeightIn = weightIn,
+                coffeeWeightOut = weightOut,
                 extractionTimeSeconds = extractionTimeSeconds,
                 grinderSetting = grinder,
                 notes = shotNotes

@@ -188,8 +188,8 @@ private fun calculateGrinderSteps(grinderMin: String, grinderMax: String, stepSi
 
 @Composable
 private fun determineBasketType(coffeeInMin: String, coffeeInMax: String): String {
-    val inMin = DecimalUtils.parseFloat(coffeeInMin)
-    val inMax = DecimalUtils.parseFloat(coffeeInMax)
+    val inMin = DecimalUtils.parseDouble(coffeeInMin)?.toFloat()
+    val inMax = DecimalUtils.parseDouble(coffeeInMax)?.toFloat()
 
     return when {
         inMin == null || inMax == null -> stringResource(R.string.basket_type_custom)

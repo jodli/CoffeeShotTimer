@@ -507,18 +507,14 @@ private fun buildBasketConfiguration(
     inMax: Float?,
     outMin: Float?,
     outMax: Float?
-): BasketConfiguration? {
-    val inRange = if (inMin != null && inMax != null) inMin to inMax else null
-    val outRange = if (outMin != null && outMax != null) outMin to outMax else null
-    return if (inRange != null && outRange != null) {
-        BasketConfiguration(
-            coffeeInMin = inRange.first,
-            coffeeInMax = inRange.second,
-            coffeeOutMin = outRange.first,
-            coffeeOutMax = outRange.second,
-            isActive = true
-        )
-    } else {
-        null
-    }
+): BasketConfiguration? = when {
+    inMin == null || inMax == null -> null
+    outMin == null || outMax == null -> null
+    else -> BasketConfiguration(
+        coffeeInMin = inMin,
+        coffeeInMax = inMax,
+        coffeeOutMin = outMin,
+        coffeeOutMax = outMax,
+        isActive = true
+    )
 }

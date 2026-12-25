@@ -82,6 +82,9 @@ import com.jodli.coffeeshottimer.ui.components.SquareSegmentedSwitch
 import com.jodli.coffeeshottimer.ui.components.ValidationUtils
 import com.jodli.coffeeshottimer.ui.theme.zoneColors
 import com.jodli.coffeeshottimer.ui.viewmodel.ShotRecordingViewModel
+import java.util.Locale
+
+private enum class ActiveRecordDialog { GRINDER, COFFEE_IN, COFFEE_OUT, MANUAL_TIME }
 
 // Timer dial sizing: the dial takes most of its area, the numeral scales with it
 private const val TIMER_SHARE_OF_AREA = 0.88f
@@ -145,10 +148,7 @@ fun RecordShotScreen(
     val manualTimeSeconds by viewModel.manualTimeSeconds.collectAsState()
 
     // UI state
-    var showGrinderSheet by remember { mutableStateOf(false) }
-    var showCoffeeInDialog by remember { mutableStateOf(false) }
-    var showCoffeeOutDialog by remember { mutableStateOf(false) }
-    var showManualTimeDialog by remember { mutableStateOf(false) }
+    var activeDialog by remember { mutableStateOf<ActiveRecordDialog?>(null) }
 
     // Refresh current bean when screen becomes visible
     // This ensures the selected bean is updated if changed in BeanManagementScreen
@@ -170,118 +170,38 @@ fun RecordShotScreen(
         formattedBrewRatio = formattedBrewRatio,
         isFormValid = isFormValid,
         errorMessage = errorMessage,
-        onDismissError = { viewModel.clearErrorMessage() },
+        onDismissError = viewModel::clearErrorMessage,
         onNavigateToBeanManagement = onNavigateToBeanManagement,
-        onShowGrinderSheet = { showGrinderSheet = true },
-        onShowCoffeeInDialog = { showCoffeeInDialog = true },
-        onShowCoffeeOutDialog = { showCoffeeOutDialog = true },
-        onToggleTimerMode = { viewModel.toggleTimerMode() },
-        onManualTimeChange = { newTime -> viewModel.setManualTime(newTime) },
-        onShowManualTimeDialog = { showManualTimeDialog = true },
-        onPauseTimer = { viewModel.pauseTimer() },
-        onStartTimer = { viewModel.startTimer() },
-        onResetTimer = { viewModel.resetTimer() },
-        onStepCoffeeWeightOut = { grams -> viewModel.stepCoffeeWeightOut(grams) },
-        onSave = { viewModel.recordShot() }
+        onShowGrinderSheet = { activeDialog = ActiveRecordDialog.GRINDER },
+        onShowCoffeeInDialog = { activeDialog = ActiveRecordDialog.COFFEE_IN },
+        onShowCoffeeOutDialog = { activeDialog = ActiveRecordDialog.COFFEE_OUT },
+        onToggleTimerMode = viewModel::toggleTimerMode,
+        onManualTimeChange = viewModel::setManualTime,
+        onShowManualTimeDialog = { activeDialog = ActiveRecordDialog.MANUAL_TIME },
+        onPauseTimer = viewModel::pauseTimer,
+        onStartTimer = viewModel::startTimer,
+        onResetTimer = viewModel::resetTimer,
+        onStepCoffeeWeightOut = viewModel::stepCoffeeWeightOut,
+        onSave = viewModel::recordShot
     )
 
-    RecordShotDialogs(
-        grinderSetting = grinderSetting,
-        grinderMin = grinderMin,
-        grinderMax = grinderMax,
-        grinderStep = grinderStep,
-        persistentRecommendation = persistentRecommendation,
-        coffeeWeightIn = coffeeWeightIn,
-        coffeeWeightOut = coffeeWeightOut,
-        basketCoffeeInMin = basketCoffeeInMin,
-        basketCoffeeInMax = basketCoffeeInMax,
-        basketCoffeeOutMin = basketCoffeeOutMin,
-        basketCoffeeOutMax = basketCoffeeOutMax,
-        manualTimeSeconds = manualTimeSeconds,
-        showGrinderSheet = showGrinderSheet,
-        onDismissGrinderSheet = { showGrinderSheet = false },
-        showCoffeeInDialog = showCoffeeInDialog,
-        onDismissCoffeeInDialog = { showCoffeeInDialog = false },
-        showCoffeeOutDialog = showCoffeeOutDialog,
-        onDismissCoffeeOutDialog = { showCoffeeOutDialog = false },
-        showManualTimeDialog = showManualTimeDialog,
-        onDismissManualTimeDialog = { showManualTimeDialog = false },
-        showShotRecordedDialog = showShotRecordedDialog,
-        recordedShotData = recordedShotData,
-        grindAdjustment = grindAdjustment,
-        onUpdateGrinderSetting = viewModel::updateGrinderSetting,
-        onDismissRecommendation = viewModel::dismissPersistentRecommendation,
-        onUpdateCoffeeWeightIn = viewModel::updateCoffeeWeightIn,
-        onUpdateCoffeeWeightOut = viewModel::updateCoffeeWeightOut,
-        onSetManualTime = viewModel::setManualTime,
-        onCalculateGrindAdjustment = viewModel::calculateGrindAdjustmentForTaste,
-        onRecordTasteFeedback = viewModel::recordTasteFeedback,
-        onHideShotRecordedDialog = viewModel::hideShotRecordedDialog,
-        onNavigateToShotDetails = onNavigateToShotDetails
-    )
-}
-
-@Composable
-private fun RecordShotDialogs(
-    grinderSetting: String,
-    grinderMin: Float,
-    grinderMax: Float,
-    grinderStep: Double,
-    persistentRecommendation: PersistentGrindRecommendation?,
-    coffeeWeightIn: String,
-    coffeeWeightOut: String,
-    basketCoffeeInMin: Float,
-    basketCoffeeInMax: Float,
-    basketCoffeeOutMin: Float,
-    basketCoffeeOutMax: Float,
-    manualTimeSeconds: Int,
-    showGrinderSheet: Boolean,
-    onDismissGrinderSheet: () -> Unit,
-    showCoffeeInDialog: Boolean,
-    onDismissCoffeeInDialog: () -> Unit,
-    showCoffeeOutDialog: Boolean,
-    onDismissCoffeeOutDialog: () -> Unit,
-    showManualTimeDialog: Boolean,
-    onDismissManualTimeDialog: () -> Unit,
-    showShotRecordedDialog: Boolean,
-    recordedShotData: com.jodli.coffeeshottimer.ui.viewmodel.RecordedShotData?,
-    grindAdjustment: com.jodli.coffeeshottimer.domain.model.GrindAdjustmentRecommendation?,
-    onUpdateGrinderSetting: (String) -> Unit,
-    onDismissRecommendation: () -> Unit,
-    onUpdateCoffeeWeightIn: (String) -> Unit,
-    onUpdateCoffeeWeightOut: (String) -> Unit,
-    onSetManualTime: (Int) -> Unit,
-    onCalculateGrindAdjustment: (com.jodli.coffeeshottimer.domain.model.TastePrimary?) -> Unit,
-    onRecordTasteFeedback: (
-        String,
-        com.jodli.coffeeshottimer.domain.model.TastePrimary,
-        com.jodli.coffeeshottimer.domain.model.TasteSecondary?
-    ) -> Unit,
-    onHideShotRecordedDialog: () -> Unit,
-    onNavigateToShotDetails: (String) -> Unit
-) {
-    // Grinder adjustment bottom sheet
-    if (showGrinderSheet) {
-        GrinderAdjustmentBottomSheet(
-            currentSetting = DecimalUtils.parseFloat(grinderSetting) ?: grinderMin,
+    when (activeDialog) {
+        ActiveRecordDialog.GRINDER -> GrinderAdjustmentBottomSheet(
+            currentSetting = DecimalUtils.parseDouble(grinderSetting)?.toFloat() ?: grinderMin,
             minValue = grinderMin,
             maxValue = grinderMax,
             stepSize = grinderStep,
             persistentRecommendation = persistentRecommendation,
-            onSettingChange = onUpdateGrinderSetting,
+            onSettingChange = viewModel::updateGrinderSetting,
             onApplyRecommendation = {
                 persistentRecommendation?.let {
-                    onUpdateGrinderSetting(it.suggestedGrindSetting)
-                    onDismissRecommendation()
+                    viewModel.updateGrinderSetting(it.suggestedGrindSetting)
+                    viewModel.dismissPersistentRecommendation()
                 }
             },
-            onDismiss = onDismissGrinderSheet
+            onDismiss = { activeDialog = null }
         )
-    }
-
-    // Coffee In adjustment dialog
-    if (showCoffeeInDialog) {
-        WeightInputDialog(
+        ActiveRecordDialog.COFFEE_IN -> WeightInputDialog(
             title = stringResource(R.string.dialog_adjust_coffee_in),
             description = stringResource(R.string.text_enter_coffee_in_amount),
             fieldLabel = stringResource(R.string.label_coffee_in),
@@ -290,16 +210,10 @@ private fun RecordShotDialogs(
             currentValue = DecimalUtils.parseDouble(coffeeWeightIn) ?: basketCoffeeInMin.toDouble(),
             minValue = basketCoffeeInMin,
             maxValue = basketCoffeeInMax,
-            onValueChange = { newValue ->
-                onUpdateCoffeeWeightIn(DecimalUtils.formatWeightCanonical(newValue))
-            },
-            onDismiss = onDismissCoffeeInDialog
+            onValueChange = { viewModel.updateCoffeeWeightIn(DecimalUtils.formatWeight(it, Locale.ROOT)) },
+            onDismiss = { activeDialog = null }
         )
-    }
-
-    // Coffee Out adjustment dialog (0.1 g precision entry alongside +/- 1 g quick tap buttons)
-    if (showCoffeeOutDialog) {
-        WeightInputDialog(
+        ActiveRecordDialog.COFFEE_OUT -> WeightInputDialog(
             title = stringResource(R.string.dialog_adjust_coffee_out),
             description = stringResource(R.string.text_enter_coffee_out_amount),
             fieldLabel = stringResource(R.string.label_coffee_out),
@@ -308,44 +222,33 @@ private fun RecordShotDialogs(
             currentValue = DecimalUtils.parseDouble(coffeeWeightOut) ?: basketCoffeeOutMin.toDouble(),
             minValue = basketCoffeeOutMin,
             maxValue = basketCoffeeOutMax,
-            onValueChange = { newValue ->
-                onUpdateCoffeeWeightOut(DecimalUtils.formatWeightCanonical(newValue))
-            },
-            onDismiss = onDismissCoffeeOutDialog
+            onValueChange = { viewModel.updateCoffeeWeightOut(DecimalUtils.formatWeight(it, Locale.ROOT)) },
+            onDismiss = { activeDialog = null }
         )
-    }
-
-    // Manual time adjustment dialog
-    if (showManualTimeDialog) {
-        ManualTimeDialog(
+        ActiveRecordDialog.MANUAL_TIME -> ManualTimeDialog(
             currentValue = manualTimeSeconds,
-            onValueChange = onSetManualTime,
-            onDismiss = onDismissManualTimeDialog
+            onValueChange = viewModel::setManualTime,
+            onDismiss = { activeDialog = null }
         )
+        null -> Unit
     }
 
-    // Shot recorded success dialog
     if (showShotRecordedDialog && recordedShotData != null) {
-        ShotRecordedDialog(
-            brewRatio = recordedShotData.brewRatio,
-            extractionTime = recordedShotData.extractionTime,
-            suggestedTaste = recordedShotData.suggestedTaste,
-            grindAdjustment = grindAdjustment,
-            onTasteSelected = { primary, _ ->
-                // Reactive UI updates - recalculate grind adjustment
-                onCalculateGrindAdjustment(primary)
-            },
-            onSubmit = { primary, secondary ->
-                // Save taste feedback to database
-                if (primary != null) {
-                    onRecordTasteFeedback(recordedShotData.shotId, primary, secondary)
-                }
-            },
-            onDismiss = onHideShotRecordedDialog,
-            onViewDetails = {
-                onNavigateToShotDetails(recordedShotData.shotId)
-            }
-        )
+        val data = recordedShotData
+        if (data != null) {
+            ShotRecordedDialog(
+                brewRatio = data.brewRatio,
+                extractionTime = data.extractionTime,
+                suggestedTaste = data.suggestedTaste,
+                grindAdjustment = grindAdjustment,
+                onTasteSelected = { primary, _ -> viewModel.calculateGrindAdjustmentForTaste(primary) },
+                onSubmit = { primary, secondary ->
+                    if (primary != null) viewModel.recordTasteFeedback(data.shotId, primary, secondary)
+                },
+                onDismiss = viewModel::hideShotRecordedDialog,
+                onViewDetails = { onNavigateToShotDetails(data.shotId) }
+            )
+        }
     }
 }
 
@@ -902,11 +805,12 @@ private fun GrinderAdjustmentBottomSheet(
             Spacer(modifier = Modifier.height(32.dp))
 
             // Slider
-            val steps = DecimalUtils.sliderSteps(
+            val intervals = DecimalUtils.countStepIntervals(
                 min = minValue.toDouble(),
                 max = maxValue.toDouble(),
                 stepSize = stepSize
             )
+            val steps = (intervals - 1).coerceAtLeast(0)
             Slider(
                 value = tempSetting,
                 onValueChange = { newValue ->

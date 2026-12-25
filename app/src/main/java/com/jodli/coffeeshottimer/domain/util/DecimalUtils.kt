@@ -30,13 +30,6 @@ object DecimalUtils {
     }
 
     /**
-     * Parses a user-entered decimal string as a [Float], accepting both `.` and `,`.
-     */
-    fun parseFloat(input: String): Float? {
-        return parseDouble(input)?.toFloat()?.takeIf { it.isFinite() }
-    }
-
-    /**
      * Rounds [value] to [scale] decimal places using half-up rounding.
      */
     fun roundToScale(value: Double, scale: Int = WEIGHT_SCALE): Double {
@@ -100,13 +93,6 @@ object DecimalUtils {
     }
 
     /**
-     * Returns the Compose `Slider` `steps` parameter (intermediate tick count, excluding endpoints).
-     */
-    fun sliderSteps(min: Double, max: Double, stepSize: Double): Int {
-        return (countStepIntervals(min, max, stepSize) - 1).coerceAtLeast(0)
-    }
-
-    /**
      * Adjusts a grind setting by [steps] increments of [stepSize] (negative for finer, positive for coarser),
      * clamped to [min]..[max], returning both the new setting and the actual number of steps moved.
      */
@@ -143,17 +129,7 @@ object DecimalUtils {
      */
     fun formatWeight(grams: Double, locale: Locale = Locale.getDefault()): String {
         val rounded = BigDecimal.valueOf(grams).setScale(WEIGHT_SCALE, RoundingMode.HALF_UP)
-        val normalized = rounded.stripTrailingZeros()
-        val pattern = if (normalized.scale() <= 0) "0" else "0.0"
-        return DecimalFormat(pattern, DecimalFormatSymbols(locale)).format(rounded)
-    }
-
-    /**
-     * Formats a gram weight in canonical dot-decimal form for internal state/storage
-     * (`18` for 18.0, `18.2` for 18.2).
-     */
-    fun formatWeightCanonical(grams: Double): String {
-        return formatWeight(grams, Locale.ROOT)
+        return DecimalFormat("0.#", DecimalFormatSymbols(locale)).format(rounded)
     }
 
     /**
